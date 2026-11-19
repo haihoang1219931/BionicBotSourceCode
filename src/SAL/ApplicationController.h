@@ -24,6 +24,7 @@ public:
     virtual void enableHardwareTimer(bool enable) = 0;
     virtual void enableMotor(MOTOR motorID, bool enable) = 0;
     virtual void setMotorAngle(MOTOR motorID, int angle) = 0;
+    void setEmotionMode(EMOTION_MODE newMode);
     int getScreenWidth();
     int getScreenHeight();
     unsigned char* getScreenData();
@@ -46,6 +47,7 @@ private:
     EMOTION_STATE emotionSupprisedTask();
 
 protected:
+    EMOTION_MODE m_emotionMode;
     int m_appTimer;
     EMOTION m_currentEmotion;
     EMOTION_STATE m_emotionState;

@@ -161,6 +161,7 @@ ApplicationWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottomMargin: 25
         RowLayout {
+            spacing: 10
             Button {
                 text: "Start"
                 onClicked:  mainProcess.startService();
@@ -180,13 +181,28 @@ ApplicationWindow {
                     root.servoHead = value
                 }
             }
-            spacing: 10
             Slider {
                 from: -30
                 to: 30
                 onValueChanged: {
                     root.servoBody = value
                 }
+            }
+        }
+
+        RowLayout {
+            spacing: 10
+            Button {
+                text: "Emotion Auto"
+                onClicked:  mainProcess.setEmotionMode(0);
+            }
+            Button {
+                text: "Emotion Test"
+                onClicked:  mainProcess.setEmotionMode(1);
+            }
+            Button {
+                text: "Startup"
+                onClicked:  mainProcess.setEmotion(0);
             }
         }
 

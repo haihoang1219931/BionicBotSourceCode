@@ -27,6 +27,13 @@
 #endif
 
 #define MOTION_INIT_VALUE 0.0f
+
+typedef enum {
+    EMOTION_AUTO,
+    EMOTION_TEST_BOT,
+    EMOTION_TEST_DISPLAY,
+} EMOTION_MODE;
+
 typedef enum {
     EMOTION_START_UP,
     EMOTION_WAKEUP_OPEN_EYES,

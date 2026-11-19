@@ -23,6 +23,7 @@ ApplicationController::ApplicationController()
     m_audioPlayer = new AudioPlayer(this);
     m_currentEmotion = EMOTION_START_UP;
     m_emotionState = EMOTION_TASK_INIT;
+    m_emotionMode = EMOTION_TEST;
 }
 
 ApplicationController::~ApplicationController() {
@@ -38,28 +39,28 @@ void ApplicationController::loop() {
     case EMOTION_START_UP: {
         if(emotionStartupTask() == EMOTION_TASK_DONE) {
             this->printf("Starup done\r\n");
-            setEmotion(EMOTION_WAKEUP_OPEN_EYES);
+            if(m_emotionMode == EMOTION_AUTO) setEmotion(EMOTION_WAKEUP_OPEN_EYES);
         }
     }
         break;
     case EMOTION_WAKEUP_OPEN_EYES: {
         if(emotionWakeupOpenEyesTask() == EMOTION_TASK_DONE) {
             this->printf("Wakeup open eyes done\r\n");
-            setEmotion(EMOTION_WAKEUP_LOOK_LEFT);
+            if(m_emotionMode == EMOTION_AUTO) setEmotion(EMOTION_WAKEUP_LOOK_LEFT);
         }
     }
         break;
     case EMOTION_WAKEUP_LOOK_LEFT: {
         if(emotionWakeupLookLeftTask() == EMOTION_TASK_DONE) {
             this->printf("Wakeup look left done\r\n");
-            setEmotion(EMOTION_WAKEUP_LOOK_RIGHT);
+            if(m_emotionMode == EMOTION_AUTO) setEmotion(EMOTION_WAKEUP_LOOK_RIGHT);
         }
     }
         break;
     case EMOTION_WAKEUP_LOOK_RIGHT: {
         if(emotionWakeupLookRightTask() == EMOTION_TASK_DONE) {
             this->printf("Wakeup look right done\r\n");
-            setEmotion(EMOTION_WAKEUP_YAWN);
+            if(m_emotionMode == EMOTION_AUTO) setEmotion(EMOTION_WAKEUP_YAWN);
         }
     }
         break;
@@ -106,10 +107,12 @@ EMOTION_STATE ApplicationController::emotionStartupTask() {
     case EMOTION_TASK_INIT: {
         m_emotionState = EMOTION_TASK_PENDING;
         m_emotionDisplay->initEmotion(EMOTION_START_UP);
-        m_motionList[MOTOR_HEAD]->setTarget(0,2);
-        m_motionList[MOTOR_ARM_LEFT]->setTarget(0,2);
-        m_motionList[MOTOR_ARM_RIGHT]->setTarget(0,2);
-        m_motionList[MOTOR_BODY]->setTarget(0,2);
+        if(m_emotionMode != EMOTION_TEST_DISPLAY){
+            m_motionList[MOTOR_HEAD]->setTarget(0,2);
+            m_motionList[MOTOR_ARM_LEFT]->setTarget(0,2);
+            m_motionList[MOTOR_ARM_RIGHT]->setTarget(0,2);
+            m_motionList[MOTOR_BODY]->setTarget(0,2);
+        }
     }
         break;
     case EMOTION_TASK_PENDING: {
@@ -410,6 +413,13 @@ void ApplicationController::setEmotion(EMOTION emotion) {
 #ifdef DEBUG_COMMAND        
         this->printf("APP STATE: %d\r\n",m_state);
 #endif
+    }
+}
+
+void ApplicationController::setEmotionMode(EMOTION_MODE newMode)
+{
+    if(m_emotionMode != newMode) {
+        m_emotionMode = newMode;
     }
 }
 
