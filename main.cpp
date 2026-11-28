@@ -61,6 +61,14 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     qmlRegisterType<VideoRender>("diy", 1, 0, "VideoRender");
     qmlRegisterType<MainProcess>("diy", 1, 0, "MainProcess");
+    qmlRegisterUncreatableMetaObject(
+            FaceParams::staticMetaObject, // meta object created by Q_NAMESPACE
+            "diy",                   // QML import URI
+            1, 0,                         // major and minor version
+            "FaceParams",                 // QML type name
+            "Error: only enums"           // error message if instantiated in QML
+        );
+
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())
             return -1;

@@ -6,7 +6,7 @@ import diy 1.0
 ApplicationWindow {
     id: root
     width: 860
-    height: 660
+    height: 760
     visible: true
     title: "Eilik Z-Axis (Yaw) Servo Simulator"
     color: "#1b1d23"
@@ -25,188 +25,83 @@ ApplicationWindow {
         root.servoRightArm = Math.max(-90, Math.min(150, rightArm))
     }
 
+    function paramChanged(paramIndex, value) {
+        mainProcess.setFaceParam(paramIndex,value)
+    }
+
     // Smooth servo motor easing
     Behavior on servoHead { NumberAnimation { duration: 350; easing.type: Easing.OutBack } }
     Behavior on servoBody { NumberAnimation { duration: 350; easing.type: Easing.OutQuad } }
     Behavior on servoLeftArm { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }
     Behavior on servoRightArm { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }
 
-    // --- Robot Kinematic Structure ---
-    Item {
-        id: robotBase
-        width: 300
-        height: 360
-        anchors.centerIn: parent
-        anchors.verticalCenterOffset: -40
-
-        // Fixed Base Pedestal
-        Rectangle {
-            width: 140
-            height: 24
-            radius: 12
-            color: "#3a404d"
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-        }
-
-        // Servo 2: Body Assembly (Rotates around vertical Z/Yaw axis)
-        Item {
-            id: bodyJoint
-            width: 260
-            height: 320
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 20
-            anchors.horizontalCenter: parent.horizontalCenter
-
-            transform: Rotation {
-                origin.x: bodyJoint.width / 2
-                origin.y: bodyJoint.height / 2
-                axis { x: 0; y: 1; z: 0 } // Vertical Z-yaw axis in screen space
-                angle: root.servoBody
-            }
-
-            // Servo 3: Left Arm (Depth-shifts when body turns)
-            Rectangle {
-                width: 30
-                height: 100
-                radius: 15
-                color: "#cfd7e3"
-                z: root.servoBody > 0 ? 2 : -1
-                x: 28 - Math.sin(root.servoBody * Math.PI / 180) * 18
-                y: 165
-                transformOrigin: Item.Top
-                rotation: root.servoLeftArm
-            }
-
-            // Servo 4: Right Arm (Depth-shifts when body turns)
-            Rectangle {
-                width: 30
-                height: 100
-                radius: 15
-                color: "#cfd7e3"
-                z: root.servoBody < 0 ? 2 : -1
-                x: 202 - Math.sin(root.servoBody * Math.PI / 180) * 18
-                y: 165
-                transformOrigin: Item.Top
-                rotation: -root.servoRightArm
-            }
-
-            // Torso Shell
-            Rectangle {
-                width: 150
-                height: 135
-                radius: 30
-                color: "#f4f6fa"
-                border.color: "#cbd2df"
-                border.width: 2
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 155
-                z: 0
-
-                // Center Chest Marker (visualizes body yaw rotation)
-                Rectangle {
-                    width: 28
-                    height: 10
-                    radius: 5
-                    color: "#9aa5b8"
-                    y: 45
-                    x: (parent.width - width) / 2 + Math.sin(root.servoBody * Math.PI / 180) * 35
-                }
-            }
-
-            // Servo 1: Head Assembly (Inherits body yaw + adds own head yaw)
-            Item {
-                id: headJoint
-                width: 195
-                height: 145
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: 15
-                z: 3
-
-                transform: Rotation {
-                    origin.x: headJoint.width / 2
-                    origin.y: headJoint.height / 2
-                    axis { x: 0; y: 1; z: 0 } // Vertical Z-yaw axis in screen space
-                    angle: root.servoHead
-                }
-
-                // Head Shell
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 42
-                    color: "white"
-                    border.color: "#cbd2df"
-                    border.width: 2
-                }
-
-                // OLED Face Visor (Shifts horizontally with head yaw for 3D depth)
-
-                Rectangle {
-                    width: 128
-                    height: 64
-                    color: "black"
-                    y: (parent.height - height) / 2
-                    x: (parent.width - width) / 2 + Math.sin(root.servoHead * Math.PI / 180) * 22
-                    VideoRender {
-                        id: videoRender
-                        anchors.fill: parent
-                    }
-                }
-            }
-        }
-    }
-
     // --- Control Buttons Calling updateServoAngles(head, body, leftArm, rightArm) ---
     ColumnLayout {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 25
+        anchors.fill: parent
+        anchors.margins: 16
+        spacing: 12
+
         RowLayout {
+            Layout.alignment: Qt.AlignHCenter
             spacing: 10
             Button {
                 text: "Start"
-                onClicked:  mainProcess.startService();
+                onClicked: mainProcess.startService();
             }
             Button {
                 text: "Pause"
-                onClicked:  mainProcess.pause(true);
+                onClicked: mainProcess.pause(true);
             }
             Button {
                 text: "Go"
-                onClicked:  mainProcess.pause(false);
+                onClicked: mainProcess.pause(false);
             }
             Slider {
                 from: -45
                 to: 45
-                onValueChanged: {
-                    root.servoHead = value
-                }
+                onValueChanged: root.servoHead = value
             }
             Slider {
                 from: -30
                 to: 30
-                onValueChanged: {
-                    root.servoBody = value
+                onValueChanged: root.servoBody = value
+            }
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 10
+            CheckBox {
+                id: cbxServos
+                text: "Servos on"
+                palette.windowText: "white"
+                checked: true
+            }
+            ComboBox {
+                id: cbxMode
+                model: ["Auto","Bot Test","Emotion"]
+            }
+            ComboBox {
+                id: cbxEmotion
+                model: ["Start up",
+                    "Normal Thick", "Normal Thin",
+                    "Happy Smile", "Happy Laugh", "Happy Ex Laugh",
+                    "Angry Eyes", "Angry Teeth", "Angry Gun",
+                    "Upset Eyes", "Upset Mouth", "Upset Cry"]
+            }
+            Button {
+                text: "Command"
+                onClicked: {
+                    console.log("Mode:"+cbxMode.currentIndex+":"+cbxMode.currentText)
+                    console.log("Emotion:"+cbxEmotion.currentIndex+":"+cbxEmotion.currentText)
+                    mainProcess.setEmotionMode(cbxMode.currentIndex);
+                    mainProcess.setEmotion(cbxEmotion.currentIndex,cbxServos.checked);
                 }
             }
         }
 
         RowLayout {
-            spacing: 10
-            Button {
-                text: "Emotion Auto"
-                onClicked:  mainProcess.setEmotionMode(0);
-            }
-            Button {
-                text: "Emotion Test"
-                onClicked:  mainProcess.setEmotionMode(1);
-            }
-            Button {
-                text: "Startup"
-                onClicked:  mainProcess.setEmotion(0);
-            }
-        }
-
-        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
             spacing: 10
             Button {
                 text: "Center"
@@ -233,31 +128,191 @@ ApplicationWindow {
                 onClicked: root.updateServoAngles(42, -15, 95, -95)
             }
         }
+
         RowLayout {
-            spacing: 10
-            Button {
-                text: "Start Up"
-                onClicked: mainProcess.changeEmotion(0)
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 16
+
+            // --- Robot Kinematic Structure ---
+            Item {
+                id: robotBase
+                Layout.preferredWidth: 300
+                Layout.preferredHeight: 360
+                Layout.alignment: Qt.AlignVCenter
+
+                // Fixed Base Pedestal
+                Rectangle {
+                    width: 140
+                    height: 24
+                    radius: 12
+                    color: "#3a404d"
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
+
+                // Servo 2: Body Assembly (Rotates around vertical Z/Yaw axis)
+                Item {
+                    id: bodyJoint
+                    width: 260
+                    height: 320
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 20
+                    anchors.horizontalCenter: parent.horizontalCenter
+
+                    transform: Rotation {
+                        origin.x: bodyJoint.width / 2
+                        origin.y: bodyJoint.height / 2
+                        axis { x: 0; y: 1; z: 0 }
+                        angle: root.servoBody
+                    }
+
+                    // Servo 3: Left Arm
+                    Rectangle {
+                        width: 30
+                        height: 100
+                        radius: 15
+                        color: "#cfd7e3"
+                        z: root.servoBody > 0 ? 2 : -1
+                        x: 28 - Math.sin(root.servoBody * Math.PI / 180) * 18
+                        y: 165
+                        transformOrigin: Item.Top
+                        rotation: root.servoLeftArm
+                    }
+
+                    // Servo 4: Right Arm
+                    Rectangle {
+                        width: 30
+                        height: 100
+                        radius: 15
+                        color: "#cfd7e3"
+                        z: root.servoBody < 0 ? 2 : -1
+                        x: 202 - Math.sin(root.servoBody * Math.PI / 180) * 18
+                        y: 165
+                        transformOrigin: Item.Top
+                        rotation: -root.servoRightArm
+                    }
+
+                    // Torso Shell
+                    Rectangle {
+                        width: 150
+                        height: 135
+                        radius: 30
+                        color: "#f4f6fa"
+                        border.color: "#cbd2df"
+                        border.width: 2
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 155
+                        z: 0
+
+                        Rectangle {
+                            width: 28
+                            height: 10
+                            radius: 5
+                            color: "#9aa5b8"
+                            y: 45
+                            x: (parent.width - width) / 2 + Math.sin(root.servoBody * Math.PI / 180) * 35
+                        }
+                    }
+
+                    // Servo 1: Head Assembly
+                    Item {
+                        id: headJoint
+                        width: 195
+                        height: 145
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 15
+                        z: 3
+
+                        transform: Rotation {
+                            origin.x: headJoint.width / 2
+                            origin.y: headJoint.height / 2
+                            axis { x: 0; y: 1; z: 0 }
+                            angle: root.servoHead
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 42
+                            color: "white"
+                            border.color: "#cbd2df"
+                            border.width: 2
+                        }
+
+                        // OLED Face Visor
+                        Rectangle {
+                            width: 128
+                            height: 64
+                            color: "black"
+                            y: (parent.height - height) / 2
+                            x: (parent.width - width) / 2 + Math.sin(root.servoHead * Math.PI / 180) * 22
+                            VideoRender {
+                                id: videoRender
+                                anchors.fill: parent
+                            }
+                        }
+                    }
+                }
             }
-            Button {
-                text: "Idle"
-                onClicked: mainProcess.changeEmotion(1)
-            }
-            Button {
-                text: "Happy"
-                onClicked: mainProcess.changeEmotion(2)
-            }
-            Button {
-                text: "Angry"
-                onClicked: mainProcess.changeEmotion(3)
-            }
-            Button {
-                text: "Tickled"
-                onClicked: mainProcess.changeEmotion(4)
-            }
-            Button {
-                text: "Supprised"
-                onClicked: mainProcess.changeEmotion(5)
+
+            // Main 2-Row Face Control Layout (No anchors here!)
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 12
+
+                // ROW 1: Two Columns (Left Eye & Right Eye)
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: 12
+
+                    // Column 1: Left Eye
+                    GroupBox {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        label: Label { text: "Left Eye"; color: "white"; font.bold: true }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            ParamSlider { label: "X";         paramIndex: FaceParams.EYE_LEFT_X;         onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Y";         paramIndex: FaceParams.EYE_LEFT_Y;         onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Width";     paramIndex: FaceParams.EYE_LEFT_W;     from: 0; to: 100; value: 50; onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Height";    paramIndex: FaceParams.EYE_LEFT_H;    from: 0; to: 100; value: 50; onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Lid Y";     paramIndex: FaceParams.EYE_LEFT_LID_Y;     onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Lid Angle"; paramIndex: FaceParams.EYE_LEFT_LID_ANGLE; from: -45; to: 45; onSliderMoved: root.paramChanged(paramIndex, val) }
+                        }
+                    }
+
+                    // Column 2: Right Eye
+                    GroupBox {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        label: Label { text: "Right Eye"; color: "white"; font.bold: true }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            ParamSlider { label: "X";         paramIndex: FaceParams.EYE_RIGHT_X;         onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Y";         paramIndex: FaceParams.EYE_RIGHT_Y;         onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Width";     paramIndex: FaceParams.EYE_RIGHT_W;     from: 0; to: 100; value: 50; onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Height";    paramIndex: FaceParams.EYE_RIGHT_H;    from: 0; to: 100; value: 50; onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Lid Y";     paramIndex: FaceParams.EYE_RIGHT_LID_Y;     onSliderMoved: root.paramChanged(paramIndex, val) }
+                            ParamSlider { label: "Lid Angle"; paramIndex: FaceParams.EYE_RIGHT_LID_ANGLE; from: -45; to: 45; onSliderMoved: root.paramChanged(paramIndex, val) }
+                        }
+                    }
+                }
+                // ROW 2: Mouth Controls
+                GroupBox {
+                    Layout.fillWidth: true
+                    label: Label { text: "Mouth"; color: "white"; font.bold: true }
+                    ColumnLayout {
+                        anchors.fill: parent
+                        ParamSlider { label: "Mouth X"; paramIndex: FaceParams.MOUTH_X; onSliderMoved: root.paramChanged(paramIndex, val) }
+                        ParamSlider { label: "Mouth Y"; paramIndex: FaceParams.MOUTH_Y; onSliderMoved: root.paramChanged(paramIndex, val) }
+                        ParamSlider { label: "Mouth W"; paramIndex: FaceParams.MOUTH_W; from: 0; to: 100; onSliderMoved: root.paramChanged(paramIndex, val) }
+                        ParamSlider { label: "Mouth H"; paramIndex: FaceParams.MOUTH_H; from: 0; to: 100; onSliderMoved: root.paramChanged(paramIndex, val) }
+                    }
+                }
             }
         }
     }

@@ -72,6 +72,10 @@ public:
     // Arcs (angles in degrees, 0 = right, 90 = down)
     void drawArc(int x0, int y0, int r, float startAngle, float endAngle, bool fill = false);
 
+    // Triangles (TriangleFrame = outline, Triangle = filled)
+    void drawTriangleFrame(int x0, int y0, int x1, int y1, int x2, int y2, int thickness = 1);
+    void drawTriangle(int x0, int y0, int x1, int y1, int x2, int y2);
+
     // Bitmaps (XBM / MSB-first byte arrays)
     void drawBitmap(int x, int y, int w, int h, const uint8_t* bitmap);
 
@@ -82,6 +86,7 @@ public:
     int drawGlyph(int x, int y, char c);
     int drawStr(int x, int y, const char* str);
     int print(const char* str); // Prints at current cursor and advances cursor
+
 };
 
 #endif // LCDLIBRARY_H

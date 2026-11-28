@@ -8,25 +8,32 @@ class EmotionDisplay
 {
 public:
     EmotionDisplay(ApplicationController* app, int width, int height);
-    void initEmotion(EMOTION newEmotion);
+    void setEmotionTarget(EMOTION emotion, int animTime);
     void setState(DISPLAY_STATE state);
+    void setFaceParam(FACE_PARAM param, int value);
     DISPLAY_STATE currentState();
-    DISPLAY_STATE displayMainFuntion();
+    void displayMainFuntion();
     int getScreenWidth();
     int getScreenHeight();
     unsigned char* getScreenData();
 
 private:
-    void displayAnimStartup();
-    void displayAnimWakeupOpenEyes();
-    void displayAnimWakeupLookLeft();
-    void displayAnimWakeupLookRight();
-    void displayAnimWakeupYawn();
-    void displayAnimIdle();
-    void displayAnimHappy();
-    void displayAnimAngry();
-    void displayAnimTicled();
-    void displayAnimSupprised();
+    void initEmotionTarget(FACE_PARAM param);
+    void updateEmotionPos(FACE_PARAM param);
+    void drawEmotion();
+    bool isEmotionReachTarget(FACE_PARAM param);
+    void emotionShowLogoLoop();
+    void emotionNormalThickEyes();
+    void emotionNormalThinEyes();
+    void emotionHappySmile();
+    void emotionHappyNormalLaugh();
+    void emotionHappyExtremeLaugh();
+    void emotionAngryShowEyes();
+    void emotionAngryShowTeeth();
+    void emotionAngryFireGun();
+    void emotionUpsetShowEyes();
+    void emotionUpsetShowMouth();
+    void emotionUpsetCry();
 
     unsigned char m_frameData[9600]; // 320x240 bit
     LCDLibrary* m_lcd;
@@ -34,8 +41,12 @@ private:
     int m_height;
     DisplayParam m_currentParam;
     DISPLAY_STATE m_displayState;
-    EMOTION m_currentEmotion;
     int m_animFrameIndex;
+    EMOTION m_emotion;
+    int m_animTime;
+    int m_animState;
+    FaceParam m_emotionCurr;
+    FaceParam m_emotionTarget;
     ApplicationController* m_app;
 };
 

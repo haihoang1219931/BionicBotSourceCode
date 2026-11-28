@@ -15,18 +15,18 @@ void Button::checkState() {
     if(m_buttonSignalHigh)
     {
         if(!m_buttonSignalHandling) {
-            m_buttonSignalHighStartTime = m_app->getSystemTime()*1000;
+            m_buttonSignalHighStartTime = m_app->getSystemTime();
             m_buttonSignalHandling = true;
             m_buttonState = BUTTON_PRESS;
         } else {
-            m_buttonSignalHighTime = m_app->getSystemTime()*1000 - m_buttonSignalHighStartTime;
+            m_buttonSignalHighTime = m_app->getSystemTime() - m_buttonSignalHighStartTime;
             if(m_buttonSignalHighTime >5) {
                 m_buttonState = BUTTON_HOLD;
             }
         }
     } else {
         if(m_buttonSignalHandling) {
-            m_buttonSignalHighTime = m_app->getSystemTime()*1000 - m_buttonSignalHighStartTime;
+            m_buttonSignalHighTime = m_app->getSystemTime() - m_buttonSignalHighStartTime;
             m_buttonSignalHandling = false;
         }
         m_buttonState = BUTTON_NOMAL;

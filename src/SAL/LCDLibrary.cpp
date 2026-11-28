@@ -349,6 +349,72 @@ void LCDLibrary::drawArc(int x0, int y0, int r, float startAngle, float endAngle
     }
 }
 
+void LCDLibrary::drawTriangleFrame(int x0, int y0, int x1, int y1, int x2, int y2, int thickness) {
+    drawLine(x0, y0, x1, y1, thickness);
+    drawLine(x1, y1, x2, y2, thickness);
+    drawLine(x2, y2, x0, y0, thickness);
+}
+
+void LCDLibrary::drawTriangle(int x0, int y0, int x1, int y1, int x2, int y2) {
+    int a, b, y, last;
+
+    // Sort coordinates by Y order (y2 >= y1 >= y0)
+    if (y0 > y1) {
+        int t = y0; y0 = y1; y1 = t;
+        t = x0; x0 = x1; x1 = t;
+    }
+    if (y1 > y2) {
+        int t = y1; y1 = y2; y2 = t;
+        t = x1; x1 = x2; x2 = t;
+    }
+    if (y0 > y1) {
+        int t = y0; y0 = y1; y1 = t;
+        t = x0; x0 = x1; x1 = t;
+    }
+
+    // Handle flat/degenerate all-on-same-line case
+    if (y0 == y2) {
+        a = b = x0;
+        if (x1 < a) a = x1;
+        else if (x1 > b) b = x1;
+        if (x2 < a) a = x2;
+        else if (x2 > b) b = x2;
+        drawHLine(a, y0, b - a + 1);
+        return;
+    }
+
+    int dx01 = x1 - x0, dy01 = y1 - y0;
+    int dx02 = x2 - x0, dy02 = y2 - y0;
+    int dx12 = x2 - x1, dy12 = y2 - y1;
+    long sa = 0, sb = 0;
+
+    // For upper part of triangle, find scanline crossings for segments 0-1 and 0-2.
+    // If y1 == y2 (flat-bottomed triangle), the scanline y1 is included here.
+    if (y1 == y2) last = y1;
+    else last = y1 - 1;
+
+    for (y = y0; y <= last; y++) {
+        a = x0 + sa / dy01;
+        b = x0 + sb / dy02;
+        sa += dx01;
+        sb += dx02;
+        if (a > b) { int t = a; a = b; b = t; }
+        drawHLine(a, y, b - a + 1);
+    }
+
+    // For lower part of triangle, find scanline crossings for segments 0-2 and 1-2.
+    sa = (long)dx12 * (y - y1);
+    sb = (long)dx02 * (y - y0);
+    for (; y <= y2; y++) {
+        a = x1 + sa / dy12;
+        b = x0 + sb / dy02;
+        sa += dx12;
+        sb += dx02;
+        if (a > b) { int t = a; a = b; b = t; }
+        drawHLine(a, y, b - a + 1);
+    }
+}
+
 // Fast horizontal byte-shifting blit (adapted from your copyShiftArray)
 void LCDLibrary::copyShiftArray(uint8_t* dest, int destLen, const uint8_t* src, int srcLen, int pos) {
     if (pos >= 0) {

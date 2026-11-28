@@ -15,6 +15,7 @@ public:
     void enableHardwareTimer(bool enable) override;
     void enableMotor(MOTOR motorID, bool enable) override;
     void setMotorAngle(MOTOR motorID, int angle) override;
+    bool isButtonPressed(TOUCH touchID) override;
 private:
     MainProcess* m_mainProcess;
     char m_command[MAX_COMMAND_LENGTH];

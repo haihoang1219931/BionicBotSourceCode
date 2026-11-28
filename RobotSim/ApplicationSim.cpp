@@ -16,10 +16,10 @@ ApplicationSim::ApplicationSim(MainProcess* mainProcess):
 {
     memset(m_command,0x00U, sizeof(m_command));
     initRobot();
-    m_motionList[MOTOR_HEAD]->setCurrentAngle(30);
-    m_motionList[MOTOR_ARM_LEFT]->setCurrentAngle(30);
-    m_motionList[MOTOR_ARM_RIGHT]->setCurrentAngle(30);
-    m_motionList[MOTOR_BODY]->setCurrentAngle(30);
+    m_motionList[MOTOR_HEAD]->setCurrentAngle(0);
+    m_motionList[MOTOR_ARM_LEFT]->setCurrentAngle(0);
+    m_motionList[MOTOR_ARM_RIGHT]->setCurrentAngle(0);
+    m_motionList[MOTOR_BODY]->setCurrentAngle(0);
 }
 
 ApplicationSim::~ApplicationSim()
@@ -92,4 +92,9 @@ void ApplicationSim::setMotorAngle(MOTOR motorID, int angle)
 {
     Q_UNUSED(motorID);
     Q_UNUSED(angle);
+}
+
+bool ApplicationSim::isButtonPressed(TOUCH touchID)
+{
+
 }

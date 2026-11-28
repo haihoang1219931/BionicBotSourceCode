@@ -4,8 +4,6 @@
 #include <stdio.h>
 
 #define MAX_COMMAND_LENGTH 256
-#define MAX_PARAMS_CHESSBOARD 4
-
 #if defined(__linux__) || defined(_WIN32)
  #ifndef _UINT8_T_DECLARED
  #define _UINT8_T_DECLARED
@@ -26,7 +24,7 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-#define MOTION_INIT_VALUE 0.0f
+#define MOTION_INIT_VALUE 0
 
 typedef enum {
     EMOTION_AUTO,
@@ -35,17 +33,119 @@ typedef enum {
 } EMOTION_MODE;
 
 typedef enum {
-    EMOTION_START_UP,
-    EMOTION_WAKEUP_OPEN_EYES,
-    EMOTION_WAKEUP_LOOK_LEFT,
-    EMOTION_WAKEUP_LOOK_RIGHT,
-    EMOTION_WAKEUP_YAWN,
-    EMOTION_IDLE,
-    EMOTION_HAPPY,
-    EMOTION_ANGRY,
-    EMOTION_TICKLED,
-    EMOTION_SUPPRISED
+    EYE_LEFT_X,
+    EYE_LEFT_Y,
+    EYE_LEFT_W,
+    EYE_LEFT_H,
+    EYE_LEFT_LID_Y,
+    EYE_LEFT_LID_ANGLE,
+    EYE_RIGHT_X,
+    EYE_RIGHT_Y,
+    EYE_RIGHT_W,
+    EYE_RIGHT_H,
+    EYE_RIGHT_LID_Y,
+    EYE_RIGHT_LID_ANGLE,
+    MOUTH_X,
+    MOUTH_Y,
+    MOUTH_W,
+    MOUTH_H,
+    MAX_FACE_PARAM,
+} FACE_PARAM;
+
+typedef enum {
+    MOUTH_WIDTH,
+    MOUTH_HEIGHT,
+    HEAD_ANGLE,
+    BODY_ANGLE,
+    ARM_LEFT_ANGLE,
+    ARM_RIGHT_ANGLE,
+    MAX_BODY_PARAM,
+} BODY_PARAM;
+
+typedef enum {
+    EMOTION_STARTUP_1_LOGO,
+    EMOTION_NORMAL_1_THICK_EYES,
+    EMOTION_NORMAL_2_THIN_EYES,
+    EMOTION_HAPPY_1_SMILE,
+    EMOTION_HAPPY_2_NOMAL_LAUGH,
+    EMOTION_HAPPY_3_EXTREME_LAUGH,
+    EMOTION_ANGRY_1_SHOW_EYES,
+    EMOTION_ANGRY_2_SHOW_TEETH,
+    EMOTION_ANGRY_3_FIRE_GUN,
+    EMOTION_UPSET_1_SHOW_EYES,
+    EMOTION_UPSET_2_SHOW_MOUTH,
+    EMOTION_UPSET_3_CRY,
+    MAX_EMOTION
 } EMOTION;
+
+typedef enum {
+    INIT_STARTUP,
+    SHOW_STARTUP
+} EMOTION_STARTUP_STATE;
+typedef enum {
+    INIT_NORMAL_EYE,
+    SHOW_NORMAL_EYE,
+    INIT_LOOK_LEFT,
+    SHOW_LOOK_LEFT,
+    INIT_LOOK_RIGHT,
+    SHOW_LOOK_RIGHT,
+    INIT_NOMAL_RETURN,
+    SHOW_NOMAL_RETURN,
+} EMOTION_NOMAL_THICK_STATE;
+
+typedef enum {
+    INIT_THIN_EYE,
+    SHOW_THIN_EYE,
+    INIT_THIN_EYE_BLINK,
+    SHOW_THIN_EYE_BLINK,
+    INIT_THIN_RETURN,
+    SHOW_THIN_RETURN,
+} EMOTION_NOMAL_THIN_STATE;
+
+typedef enum {
+    INIT_HAPPY_SMILE,
+    SHOW_HAPPY_SMILE,
+} EMOTION_HAPPY_SMILE_STATE;
+
+typedef enum {
+    INIT_HAPPY_LAUGH,
+    SHOW_HAPPY_LAUGH,
+} EMOTION_HAPPY_LAUGH_STATE;
+
+typedef enum {
+    INIT_HAPPY_EX_LAUGH,
+    SHOW_HAPPY_EX_LAUGH,
+} EMOTION_HAPPY_EX_LAUGH_STATE;
+
+typedef enum {
+    INIT_ANGRY_EYES,
+    SHOW_ANGRY_EYES,
+} EMOTION_ANGRY_SHOW_EYES_STATE;
+
+typedef enum {
+    INIT_ANGRY_TEETH,
+    SHOW_ANGRY_TEETH,
+} EMOTION_ANGRY_SHOW_TEETH_STATE;
+
+typedef enum {
+    INIT_ANGRY_FIREGUN,
+    SHOW_ANGRY_FIREGUN,
+} EMOTION_ANGRY_FIRE_GUN_STATE;
+
+typedef enum {
+    INIT_UPSET_EYE,
+    SHOW_UPSET_EYE,
+} EMOTION_UPSET_SHOW_EYES_STATE;
+
+typedef enum {
+    INIT_UPSET_MOUTH,
+    SHOW_UPSET_MOUTH,
+} EMOTION_UPSET_SHOW_MOUTH_STATE;
+
+typedef enum {
+    INIT_UPSET_CRY,
+    SHOW_UPSET_CRY,
+} EMOTION_UPSET_CRY_STATE;
 
 typedef enum {
     EMOTION_TASK_INIT,
@@ -63,7 +163,8 @@ typedef enum {
 typedef enum {
     DISPLAY_IDLE,
     DISPLAY_INIT,
-    DISPLAY_INPROGRESS,
+    DISPLAY_MOVE,
+    DISPLAY_DELAY,
     DISPLAY_DONE,
 } DISPLAY_STATE;
 
@@ -114,4 +215,18 @@ typedef struct {
     char audioFile[128];
 } AudioParam;
 
+typedef struct {
+    int params[MAX_FACE_PARAM];
+    int dParam[MAX_FACE_PARAM];
+} FaceParam;
+
+typedef struct {
+    int params[MAX_BODY_PARAM];
+    int dParam[MAX_BODY_PARAM];
+} BodyParam;
+
+typedef struct {
+    EMOTION emotion;
+    int animTime;
+} EmotionParam;
 #endif // STDTYPES_H

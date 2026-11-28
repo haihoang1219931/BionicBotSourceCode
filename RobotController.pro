@@ -1,3 +1,4 @@
+TARGET = BionicBot
 TEMPLATE = app
 CONFIG += c++11 no_keywords console
 

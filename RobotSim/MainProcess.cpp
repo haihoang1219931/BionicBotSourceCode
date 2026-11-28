@@ -2,6 +2,7 @@
 #include "ApplicationSim.h"
 #include "HardwareTimerSim.h"
 #include "VideoDisplay/VideoRender.h"
+#include "../src/SAL/EmotionDisplay.h"
 #include "../src/SAL/ApplicationController.h"
 #include "../src/SAL/StdTypes.h"
 #include <stdio.h>
@@ -28,11 +29,6 @@ MainProcess::MainProcess(QObject *parent) :
 MainProcess::~MainProcess()
 {
     stopService();
-}
-
-void MainProcess::changeEmotion(int emotion)
-{
-    m_application->setEmotion((EMOTION)emotion);
 }
 
 void MainProcess::enableHardwareTimer(bool enable)
@@ -136,6 +132,21 @@ void MainProcess::changeTimerPeriodMotion(int sleepTime)
 void MainProcess::changeTimerPeriodInput(int sleepTime)
 {
     m_hardwareTimer->setIntervalInput(sleepTime);
+}
+
+void MainProcess::setEmotionMode(int newMode)
+{
+    m_application->setEmotionMode((EMOTION_MODE)newMode);
+}
+
+void MainProcess::setEmotion(int emotion, bool enableMotor)
+{
+    m_application->setEmotion((EMOTION)emotion,enableMotor);
+}
+
+void MainProcess::setFaceParam(int paramId, int value)
+{
+    m_application->emotion()->setFaceParam((FACE_PARAM)paramId,value);
 }
 
 void MainProcess::setListAngle(int motorID, float angle)

@@ -11,6 +11,29 @@
 class HardwareTimerSim;
 class ApplicationSim;
 class VideoRender;
+namespace FaceParams {
+    Q_NAMESPACE
+    enum FACE_PARAM {
+        EYE_LEFT_X,
+        EYE_LEFT_Y,
+        EYE_LEFT_W,
+        EYE_LEFT_H,
+        EYE_LEFT_LID_Y,
+        EYE_LEFT_LID_ANGLE,
+        EYE_RIGHT_X,
+        EYE_RIGHT_Y,
+        EYE_RIGHT_W,
+        EYE_RIGHT_H,
+        EYE_RIGHT_LID_Y,
+        EYE_RIGHT_LID_ANGLE,
+        MOUTH_X,
+        MOUTH_Y,
+        MOUTH_W,
+        MOUTH_H,
+        MAX_FACE_PARAM
+    };
+    Q_ENUM_NS(FACE_PARAM)
+}
 class MainProcess : public QObject
 {
     Q_OBJECT
@@ -20,8 +43,9 @@ public:
     void syncRobot();
 
 public:
-    Q_INVOKABLE void changeEmotion(int emotion);
-
+    Q_INVOKABLE void setEmotionMode(int newMode);
+    Q_INVOKABLE void setEmotion(int emotion, bool enableMotor = true);
+    Q_INVOKABLE void setFaceParam(int paramId, int value);
 public Q_SLOTS:
     void setListAngle(int motorID, float angle);
 

@@ -6,7 +6,7 @@
 #endif
 SmoothMotion::SmoothMotion(MOTOR id, ApplicationController* app):
     m_app(app),
-    m_motionState(MOTION_INIT),
+    m_motionState(MOTION_IDLE),
     m_id(id)
 {
     initMotion();
@@ -19,6 +19,11 @@ void SmoothMotion::initMotion()
     m_currentParam.speed = MOTION_INIT_VALUE;
     m_currentParam.targetAngle = MOTION_INIT_VALUE;
     m_currentParam.progress = MOTION_INIT_VALUE;
+    m_targetParam.currentAngle = MOTION_INIT_VALUE;
+    m_targetParam.startAngle = MOTION_INIT_VALUE;
+    m_targetParam.speed = MOTION_INIT_VALUE;
+    m_targetParam.targetAngle = MOTION_INIT_VALUE;
+    m_targetParam.progress = MOTION_INIT_VALUE;
 }
 
 void SmoothMotion::setTarget(int targetAngle,

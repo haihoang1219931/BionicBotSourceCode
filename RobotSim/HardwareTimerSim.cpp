@@ -45,10 +45,8 @@ void HardwareTimerSim::enableTaskInput(bool enable)
 
 void HardwareTimerSim::taskLoopMotion()
 {
-    m_app->executeMotionLoop(MOTOR_HEAD);
-    m_app->executeMotionLoop(MOTOR_ARM_LEFT);
-    m_app->executeMotionLoop(MOTOR_ARM_RIGHT);
-    m_app->executeMotionLoop(MOTOR_BODY);
+    m_app->executeTimeLoop();
+    m_app->executeMotionLoop();
     m_app->executeAudioLoop();
     m_app->executeOledLoop();
     Q_EMIT faceLoopUpdated();
