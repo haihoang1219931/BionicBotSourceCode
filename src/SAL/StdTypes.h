@@ -128,8 +128,16 @@ typedef enum {
 } EMOTION_ANGRY_SHOW_TEETH_STATE;
 
 typedef enum {
-    INIT_ANGRY_FIREGUN,
-    SHOW_ANGRY_FIREGUN,
+    INIT_ANGRY_LOADGUN,
+    SHOW_ANGRY_LOADGUN,
+    INIT_ANGRY_CHAMBERGUN,
+    SHOW_ANGRY_CHAMBERGUN,
+    INIT_ANGRY_SHOT1,
+    SHOW_ANGRY_SHOT1,
+    INIT_ANGRY_SHOT2,
+    SHOW_ANGRY_SHOT2,
+    INIT_ANGRY_SHOT3,
+    SHOW_ANGRY_SHOT3,
 } EMOTION_ANGRY_FIRE_GUN_STATE;
 
 typedef enum {
@@ -216,12 +224,21 @@ typedef struct {
 } AudioParam;
 
 typedef struct {
-    int params[MAX_FACE_PARAM];
+    int frameIndexCurr[MAX_FACE_PARAM];
+    int frameCount[MAX_FACE_PARAM];
+    int start[MAX_FACE_PARAM];
+    int curr[MAX_FACE_PARAM];
+    int target[MAX_FACE_PARAM];
     int dParam[MAX_FACE_PARAM];
 } FaceParam;
 
 typedef struct {
-    int params[MAX_BODY_PARAM];
+    int frameIndexStart[MAX_FACE_PARAM];
+    int frameIndexCurr[MAX_FACE_PARAM];
+    int frameIndexStop[MAX_FACE_PARAM];
+    int start[MAX_BODY_PARAM];
+    int curr[MAX_BODY_PARAM];
+    int target[MAX_BODY_PARAM];
     int dParam[MAX_BODY_PARAM];
 } BodyParam;
 

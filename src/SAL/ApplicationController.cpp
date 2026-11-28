@@ -165,7 +165,7 @@ void ApplicationController::setEmotion(EMOTION emotion, bool enableMotor) {
     if(m_currentEmotion != emotion) {
         m_currentEmotion = emotion;
         m_enableMotor = enableMotor;
-        m_emotionDisplay->setEmotionTarget(emotion,0);
+        m_emotionDisplay->setEmotionTarget(emotion);
 //        if(enableMotor) {
 //            m_motionList[MOTOR_HEAD]->setTarget(m_emotionList[emotion].headAngle, m_emotionList[emotion].headSpeed);
 //            m_motionList[MOTOR_BODY]->setTarget(m_emotionList[emotion].bodyAngle, m_emotionList[emotion].headSpeed);

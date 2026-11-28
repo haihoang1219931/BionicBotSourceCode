@@ -8,7 +8,7 @@ class EmotionDisplay
 {
 public:
     EmotionDisplay(ApplicationController* app, int width, int height);
-    void setEmotionTarget(EMOTION emotion, int animTime);
+    void setEmotionTarget(EMOTION emotion);
     void setState(DISPLAY_STATE state);
     void setFaceParam(FACE_PARAM param, int value);
     DISPLAY_STATE currentState();
@@ -18,6 +18,8 @@ public:
     unsigned char* getScreenData();
 
 private:
+    float easeInQuad(float t);
+    float easeInCubic(float t);
     void initEmotionTarget(FACE_PARAM param);
     void updateEmotionPos(FACE_PARAM param);
     void drawEmotion();
@@ -45,8 +47,7 @@ private:
     EMOTION m_emotion;
     int m_animTime;
     int m_animState;
-    FaceParam m_emotionCurr;
-    FaceParam m_emotionTarget;
+    FaceParam m_emotionParam;
     ApplicationController* m_app;
 };
 
