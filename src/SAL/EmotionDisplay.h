@@ -20,6 +20,7 @@ public:
 private:
     float easeInQuad(float t);
     float easeInCubic(float t);
+    void drawRevolverCylinder(int cx, int cy, int radius, float angleDeg, int numBullets);
     void initEmotionTarget(FACE_PARAM param);
     void updateEmotionPos(FACE_PARAM param);
     void drawEmotion();
