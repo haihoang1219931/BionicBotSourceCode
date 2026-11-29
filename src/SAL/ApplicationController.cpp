@@ -162,7 +162,8 @@ EMOTION ApplicationController::currentEmotion() {
 }
 
 void ApplicationController::setEmotion(EMOTION emotion, bool enableMotor) {
-    if(m_currentEmotion != emotion) {
+//    if(m_currentEmotion != emotion)
+    {
         m_currentEmotion = emotion;
         m_enableMotor = enableMotor;
         m_emotionDisplay->setEmotionTarget(emotion);

@@ -969,18 +969,22 @@ void EmotionDisplay::emotionAngryFireGun()
     }
         break;
     case INIT_ANGRY_CHAMBERGUN: {
+        m_animFrameIndex = 0;
         m_animState = SHOW_ANGRY_CHAMBERGUN;
     }
         break;
     case SHOW_ANGRY_CHAMBERGUN: {
-        if(m_animFrameIndex<=20) {
+        if(m_animFrameIndex<=10) {
             m_lcd->clearBuffer();
+            m_lcd->setDrawColor(1);
             m_lcd->drawBitmap(9, 7, 110, 50, revolver_uncocked);
-        } else if(m_animFrameIndex<=40) {
+        } else if(m_animFrameIndex<=20) {
             m_lcd->clearBuffer();
+            m_lcd->setDrawColor(1);
             m_lcd->drawBitmap(9, 7, 110, 50, revolver_cocked);
-        } else if(m_animFrameIndex<=60) {
+        } else if(m_animFrameIndex<=30) {
             m_lcd->clearBuffer();
+            m_lcd->setDrawColor(1);
             m_lcd->drawBitmap(9, 7, 110, 50, revolver_uncocked);
         } else {
             m_animState = INIT_ANGRY_SHOT1;
@@ -989,15 +993,37 @@ void EmotionDisplay::emotionAngryFireGun()
         break;
     case INIT_ANGRY_SHOT1: {
         m_animFrameIndex = 0;
+        m_emotionParam.curr[EYE_LEFT_X] = EYE_LEFT_CENTER_X;
+        m_emotionParam.curr[EYE_LEFT_Y] = EYE_LEFT_CENTER_Y;
+        m_emotionParam.curr[EYE_LEFT_W] = EYE_WITH;
+        m_emotionParam.curr[EYE_LEFT_H] = EYE_HEIGHT*2/3;
         m_animState = SHOW_ANGRY_SHOT1;
     }
         break;
     case SHOW_ANGRY_SHOT1: {
-        if(m_animFrameIndex<=30) {
+        if(m_animFrameIndex<=50) {
             m_lcd->clearBuffer();
+            // left eye
+            m_lcd->setDrawColor(1);
+            m_lcd->drawRBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/2,
+                                     m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                     m_emotionParam.curr[EYE_LEFT_W], m_emotionParam.curr[EYE_LEFT_H],EYE_RADIUS);
+            m_lcd->setDrawColor(0);
+            m_lcd->drawTriangle(m_emotionParam.curr[EYE_LEFT_X] - m_emotionParam.curr[EYE_LEFT_W]/2 + 2,
+                                m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                m_emotionParam.curr[EYE_LEFT_X] + m_emotionParam.curr[EYE_LEFT_W]/2,
+                                m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                m_emotionParam.curr[EYE_LEFT_X] + m_emotionParam.curr[EYE_LEFT_W]/2,
+                                m_emotionParam.curr[EYE_LEFT_Y] + m_emotionParam.curr[EYE_LEFT_H]/2-5);
             drawRevolverCylinder(EYE_RIGHT_CENTER_X,EYE_RIGHT_CENTER_Y,26,0,6);
         } else if(m_animFrameIndex<=60) {
             m_lcd->clearBuffer();
+            // left eye
+            m_emotionParam.curr[EYE_LEFT_H] = 4;
+            m_lcd->setDrawColor(1);
+            m_lcd->drawRBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/2,
+                                     m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                     m_emotionParam.curr[EYE_LEFT_W], m_emotionParam.curr[EYE_LEFT_H],EYE_RADIUS);
             drawRevolverCylinder(EYE_RIGHT_CENTER_X,EYE_RIGHT_CENTER_Y,26,m_animFrameIndex,5);
         } else {
             m_animState = INIT_ANGRY_SHOT2;
@@ -1006,15 +1032,37 @@ void EmotionDisplay::emotionAngryFireGun()
         break;
     case INIT_ANGRY_SHOT2: {
         m_animFrameIndex = 0;
+        m_emotionParam.curr[EYE_LEFT_X] = EYE_LEFT_CENTER_X;
+        m_emotionParam.curr[EYE_LEFT_Y] = EYE_LEFT_CENTER_Y;
+        m_emotionParam.curr[EYE_LEFT_W] = EYE_WITH;
+        m_emotionParam.curr[EYE_LEFT_H] = EYE_HEIGHT*2/3;
         m_animState = SHOW_ANGRY_SHOT2;
     }
         break;
     case SHOW_ANGRY_SHOT2: {
-        if(m_animFrameIndex<=30) {
+        if(m_animFrameIndex<=50) {
             m_lcd->clearBuffer();
+            // left eye
+            m_lcd->setDrawColor(1);
+            m_lcd->drawRBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/2,
+                                     m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                     m_emotionParam.curr[EYE_LEFT_W], m_emotionParam.curr[EYE_LEFT_H],EYE_RADIUS);
+            m_lcd->setDrawColor(0);
+            m_lcd->drawTriangle(m_emotionParam.curr[EYE_LEFT_X] - m_emotionParam.curr[EYE_LEFT_W]/2 + 2,
+                                m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                m_emotionParam.curr[EYE_LEFT_X] + m_emotionParam.curr[EYE_LEFT_W]/2,
+                                m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                m_emotionParam.curr[EYE_LEFT_X] + m_emotionParam.curr[EYE_LEFT_W]/2,
+                                m_emotionParam.curr[EYE_LEFT_Y] + m_emotionParam.curr[EYE_LEFT_H]/2-5);
             drawRevolverCylinder(EYE_RIGHT_CENTER_X,EYE_RIGHT_CENTER_Y,26,60,5);
         } else if(m_animFrameIndex<=60) {
             m_lcd->clearBuffer();
+            // left eye
+            m_emotionParam.curr[EYE_LEFT_H] = 4;
+            m_lcd->setDrawColor(1);
+            m_lcd->drawRBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/2,
+                                     m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                     m_emotionParam.curr[EYE_LEFT_W], m_emotionParam.curr[EYE_LEFT_H],EYE_RADIUS);
             drawRevolverCylinder(EYE_RIGHT_CENTER_X,EYE_RIGHT_CENTER_Y,26,m_animFrameIndex+60,4);
         } else {
             m_animState = INIT_ANGRY_SHOT3;
@@ -1023,15 +1071,37 @@ void EmotionDisplay::emotionAngryFireGun()
         break;
     case INIT_ANGRY_SHOT3: {
         m_animFrameIndex = 0;
+        m_emotionParam.curr[EYE_LEFT_X] = EYE_LEFT_CENTER_X;
+        m_emotionParam.curr[EYE_LEFT_Y] = EYE_LEFT_CENTER_Y;
+        m_emotionParam.curr[EYE_LEFT_W] = EYE_WITH;
+        m_emotionParam.curr[EYE_LEFT_H] = EYE_HEIGHT*2/3;
         m_animState = SHOW_ANGRY_SHOT3;
     }
         break;
     case SHOW_ANGRY_SHOT3: {
-        if(m_animFrameIndex<=30) {
+        if(m_animFrameIndex<=50) {
             m_lcd->clearBuffer();
+            // left eye
+            m_lcd->setDrawColor(1);
+            m_lcd->drawRBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/2,
+                                     m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                     m_emotionParam.curr[EYE_LEFT_W], m_emotionParam.curr[EYE_LEFT_H],EYE_RADIUS);
+            m_lcd->setDrawColor(0);
+            m_lcd->drawTriangle(m_emotionParam.curr[EYE_LEFT_X] - m_emotionParam.curr[EYE_LEFT_W]/2 + 2,
+                                m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                m_emotionParam.curr[EYE_LEFT_X] + m_emotionParam.curr[EYE_LEFT_W]/2,
+                                m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                m_emotionParam.curr[EYE_LEFT_X] + m_emotionParam.curr[EYE_LEFT_W]/2,
+                                m_emotionParam.curr[EYE_LEFT_Y] + m_emotionParam.curr[EYE_LEFT_H]/2-5);
             drawRevolverCylinder(EYE_RIGHT_CENTER_X,EYE_RIGHT_CENTER_Y,26,120,4);
         } else if(m_animFrameIndex<=60) {
             m_lcd->clearBuffer();
+            // left eye
+            m_emotionParam.curr[EYE_LEFT_H] = 4;
+            m_lcd->setDrawColor(1);
+            m_lcd->drawRBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/2,
+                                     m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                                     m_emotionParam.curr[EYE_LEFT_W], m_emotionParam.curr[EYE_LEFT_H],EYE_RADIUS);
             drawRevolverCylinder(EYE_RIGHT_CENTER_X,EYE_RIGHT_CENTER_Y,26,m_animFrameIndex+120,3);
         } else {
             m_displayState = DISPLAY_DONE;
@@ -1044,17 +1114,190 @@ void EmotionDisplay::emotionAngryFireGun()
 
 void EmotionDisplay::emotionUpsetShowEyes()
 {
+    switch(m_animState) {
+    case INIT_UPSET_EYE: {
+        m_animFrameIndex = 0;
+        m_emotionParam.curr[EYE_LEFT_X] = EYE_LEFT_CENTER_X;
+        m_emotionParam.curr[EYE_LEFT_Y] = EYE_LEFT_CENTER_Y*4/5;
+        m_emotionParam.curr[EYE_LEFT_W] = EYE_WITH;
+        m_emotionParam.curr[EYE_LEFT_H] = EYE_HEIGHT*2/3;
+        m_emotionParam.curr[EYE_RIGHT_X] = EYE_RIGHT_CENTER_X;
+        m_emotionParam.curr[EYE_RIGHT_Y] = EYE_RIGHT_CENTER_Y*4/5;
+        m_emotionParam.curr[EYE_RIGHT_W] = EYE_WITH;
+        m_emotionParam.curr[EYE_RIGHT_H] = EYE_HEIGHT*2/3;
+        m_animState = SHOW_UPSET_EYE;
+    }
+        break;
+    case SHOW_UPSET_EYE: {
+        if(m_animFrameIndex >= 30) {
+            m_displayState = DISPLAY_DONE;
+        }
+    }
+        break;
+    }
+    m_lcd->clearBuffer();
+    // left eye
+    m_lcd->setDrawColor(1);
+    m_lcd->drawRBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/2,
+                             m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                             m_emotionParam.curr[EYE_LEFT_W], m_emotionParam.curr[EYE_LEFT_H],EYE_RADIUS);
+    m_lcd->setDrawColor(0);
+    m_lcd->drawTriangle(m_emotionParam.curr[EYE_LEFT_X] - m_emotionParam.curr[EYE_LEFT_W]/2,
+                        m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                        m_emotionParam.curr[EYE_LEFT_X] + m_emotionParam.curr[EYE_LEFT_W]/2,
+                        m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                        m_emotionParam.curr[EYE_LEFT_X] - m_emotionParam.curr[EYE_LEFT_W]/2,
+                        m_emotionParam.curr[EYE_LEFT_Y] + m_emotionParam.curr[EYE_LEFT_H]/2-5);
 
+    // right eye
+    m_lcd->setDrawColor(1);
+    m_lcd->drawRBox(m_emotionParam.curr[EYE_RIGHT_X] - m_emotionParam.curr[EYE_RIGHT_W]/2,
+                             m_emotionParam.curr[EYE_RIGHT_Y] - m_emotionParam.curr[EYE_RIGHT_H]/2,
+                             m_emotionParam.curr[EYE_RIGHT_W], m_emotionParam.curr[EYE_RIGHT_H],EYE_RADIUS);
+    m_lcd->setDrawColor(0);
+    m_lcd->drawTriangle(m_emotionParam.curr[EYE_RIGHT_X] + m_emotionParam.curr[EYE_RIGHT_W]/2,
+                        m_emotionParam.curr[EYE_RIGHT_Y] - m_emotionParam.curr[EYE_RIGHT_H]/2,
+                        m_emotionParam.curr[EYE_RIGHT_X] - m_emotionParam.curr[EYE_RIGHT_W]/2,
+                        m_emotionParam.curr[EYE_RIGHT_Y] - m_emotionParam.curr[EYE_RIGHT_H]/2,
+                        m_emotionParam.curr[EYE_RIGHT_X] + m_emotionParam.curr[EYE_RIGHT_W]/2,
+                        m_emotionParam.curr[EYE_RIGHT_Y] + m_emotionParam.curr[EYE_RIGHT_H]/2-5);
+    m_animFrameIndex++;
 }
 
 void EmotionDisplay::emotionUpsetShowMouth()
 {
+    switch(m_animState) {
+    case INIT_UPSET_MOUTH: {
+        m_animFrameIndex = 0;
+        m_emotionParam.curr[EYE_LEFT_X] = EYE_LEFT_CENTER_X;
+        m_emotionParam.curr[EYE_LEFT_Y] = EYE_LEFT_CENTER_Y*3/5;
+        m_emotionParam.curr[EYE_LEFT_W] = EYE_WITH;
+        m_emotionParam.curr[EYE_LEFT_H] = EYE_HEIGHT*2/3;
+        m_emotionParam.curr[EYE_RIGHT_X] = EYE_RIGHT_CENTER_X;
+        m_emotionParam.curr[EYE_RIGHT_Y] = EYE_RIGHT_CENTER_Y*3/5;
+        m_emotionParam.curr[EYE_RIGHT_W] = EYE_WITH;
+        m_emotionParam.curr[EYE_RIGHT_H] = EYE_HEIGHT*2/3;
+        m_emotionParam.curr[MOUTH_X] = MOUTH_CENTER_X;
+        m_emotionParam.curr[MOUTH_Y] = MOUTH_CENTER_Y+10;
+        m_emotionParam.curr[MOUTH_W] = MOUTH_WIDTH*3/5;
+        m_emotionParam.curr[MOUTH_H] = MOUTH_HEIGHT/2;
+        m_animState = SHOW_UPSET_MOUTH;
+    }
+        break;
+    case SHOW_UPSET_MOUTH: {
+        if(m_animFrameIndex >= 30) {
+            m_displayState = DISPLAY_DONE;
+        }
+    }
+        break;
+    }
+    m_lcd->clearBuffer();
+    // left eye
+    m_lcd->setDrawColor(1);
+    m_lcd->drawRBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/2,
+                             m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                             m_emotionParam.curr[EYE_LEFT_W], m_emotionParam.curr[EYE_LEFT_H],EYE_RADIUS);
+    m_lcd->setDrawColor(0);
+    m_lcd->drawTriangle(m_emotionParam.curr[EYE_LEFT_X] - m_emotionParam.curr[EYE_LEFT_W]/2,
+                        m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                        m_emotionParam.curr[EYE_LEFT_X] + m_emotionParam.curr[EYE_LEFT_W]/2,
+                        m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                        m_emotionParam.curr[EYE_LEFT_X] - m_emotionParam.curr[EYE_LEFT_W]/2,
+                        m_emotionParam.curr[EYE_LEFT_Y] + m_emotionParam.curr[EYE_LEFT_H]/2-5);
 
+    // right eye
+    m_lcd->setDrawColor(1);
+    m_lcd->drawRBox(m_emotionParam.curr[EYE_RIGHT_X] - m_emotionParam.curr[EYE_RIGHT_W]/2,
+                             m_emotionParam.curr[EYE_RIGHT_Y] - m_emotionParam.curr[EYE_RIGHT_H]/2,
+                             m_emotionParam.curr[EYE_RIGHT_W], m_emotionParam.curr[EYE_RIGHT_H],EYE_RADIUS);
+    m_lcd->setDrawColor(0);
+    m_lcd->drawTriangle(m_emotionParam.curr[EYE_RIGHT_X] + m_emotionParam.curr[EYE_RIGHT_W]/2,
+                        m_emotionParam.curr[EYE_RIGHT_Y] - m_emotionParam.curr[EYE_RIGHT_H]/2,
+                        m_emotionParam.curr[EYE_RIGHT_X] - m_emotionParam.curr[EYE_RIGHT_W]/2,
+                        m_emotionParam.curr[EYE_RIGHT_Y] - m_emotionParam.curr[EYE_RIGHT_H]/2,
+                        m_emotionParam.curr[EYE_RIGHT_X] + m_emotionParam.curr[EYE_RIGHT_W]/2,
+                        m_emotionParam.curr[EYE_RIGHT_Y] + m_emotionParam.curr[EYE_RIGHT_H]/2-5);
+
+    // mouth
+    m_lcd->setDrawColor(1);
+    m_lcd->drawFilledEllipse(m_emotionParam.curr[MOUTH_X],
+                             m_emotionParam.curr[MOUTH_Y],
+                             m_emotionParam.curr[MOUTH_W]/2, m_emotionParam.curr[MOUTH_H]/2);
+    m_lcd->setDrawColor(0);
+    m_lcd->drawBox(m_emotionParam.curr[MOUTH_X]-m_emotionParam.curr[MOUTH_W]/2,
+                             m_emotionParam.curr[MOUTH_Y]+5,
+                             m_emotionParam.curr[MOUTH_W], m_emotionParam.curr[MOUTH_H]);
+    m_lcd->setDrawColor(0);
+    int numTeeth = 4;
+    for(int i=1; i< numTeeth; i++) {
+        m_lcd->drawLine(m_emotionParam.curr[MOUTH_X] - m_emotionParam.curr[MOUTH_W]/2 +
+                            i*m_emotionParam.curr[MOUTH_W]/numTeeth,
+                        m_emotionParam.curr[MOUTH_Y] - m_emotionParam.curr[MOUTH_H]/2,
+                        m_emotionParam.curr[MOUTH_X] - m_emotionParam.curr[MOUTH_W]/2 +
+                            i*m_emotionParam.curr[MOUTH_W]/numTeeth,
+                        m_emotionParam.curr[MOUTH_Y] + m_emotionParam.curr[MOUTH_H]/2);
+    }
+    m_animFrameIndex++;
 }
 
 void EmotionDisplay::emotionUpsetCry()
 {
+    switch(m_animState) {
+    case INIT_UPSET_CRY: {
+        m_animFrameIndex = 0;
+        m_emotionParam.curr[EYE_LEFT_X] = EYE_LEFT_CENTER_X;
+        m_emotionParam.curr[EYE_LEFT_Y] = EYE_LEFT_CENTER_Y;
+        m_emotionParam.curr[EYE_LEFT_W] = EYE_WITH*2/3;
+        m_emotionParam.curr[EYE_LEFT_H] = EYE_HEIGHT;
+        m_emotionParam.curr[EYE_RIGHT_X] = EYE_RIGHT_CENTER_X;
+        m_emotionParam.curr[EYE_RIGHT_Y] = EYE_RIGHT_CENTER_Y;
+        m_emotionParam.curr[EYE_RIGHT_W] = EYE_WITH*2/3;
+        m_emotionParam.curr[EYE_RIGHT_H] = EYE_HEIGHT;
+        m_emotionParam.curr[MOUTH_X] = MOUTH_CENTER_X;
+        m_emotionParam.curr[MOUTH_Y] = MOUTH_CENTER_Y;
+        m_emotionParam.curr[MOUTH_W] = MOUTH_WIDTH*4/5;
+        m_emotionParam.curr[MOUTH_H] = MOUTH_HEIGHT*4/5;
+        m_animState = SHOW_UPSET_CRY;
+    }
+        break;
+    case SHOW_UPSET_CRY: {
+        if(m_animFrameIndex >= 30) {
+            m_displayState = DISPLAY_DONE;
+        }
+    }
+        break;
+    }
+    m_lcd->clearBuffer();
+    // left eye
+    m_lcd->setDrawColor(1);
+    m_lcd->drawBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/2,
+                             m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2,
+                             m_emotionParam.curr[EYE_LEFT_W], 2);
+    m_lcd->drawBox(m_emotionParam.curr[EYE_LEFT_X]- m_emotionParam.curr[EYE_LEFT_W]/8,
+                             m_emotionParam.curr[EYE_LEFT_Y] - m_emotionParam.curr[EYE_LEFT_H]/2+2,
+                             m_emotionParam.curr[EYE_LEFT_W]/4, m_emotionParam.curr[EYE_LEFT_H]/2-2);
 
+    // right eye
+    m_lcd->setDrawColor(1);
+    m_lcd->drawBox(m_emotionParam.curr[EYE_RIGHT_X]- m_emotionParam.curr[EYE_RIGHT_W]/2,
+                             m_emotionParam.curr[EYE_RIGHT_Y] - m_emotionParam.curr[EYE_RIGHT_H]/2,
+                             m_emotionParam.curr[EYE_RIGHT_W], 2);
+    m_lcd->drawBox(m_emotionParam.curr[EYE_RIGHT_X]- m_emotionParam.curr[EYE_RIGHT_W]/8,
+                             m_emotionParam.curr[EYE_RIGHT_Y] - m_emotionParam.curr[EYE_RIGHT_H]/2+2,
+                             m_emotionParam.curr[EYE_RIGHT_W]/4, m_emotionParam.curr[EYE_RIGHT_H]/2-2);
+
+    // mouth
+    m_lcd->setDrawColor(1);
+//    m_lcd->drawDisc(m_emotionParam.curr[MOUTH_X]-15,
+//                             m_emotionParam.curr[MOUTH_Y],
+//                             m_emotionParam.curr[MOUTH_W]/6);
+//    m_lcd->drawDisc(m_emotionParam.curr[MOUTH_X]+15,
+//                             m_emotionParam.curr[MOUTH_Y],
+//                             m_emotionParam.curr[MOUTH_W]/6);
+    m_lcd->drawRBox(m_emotionParam.curr[MOUTH_X]-m_emotionParam.curr[MOUTH_W]/2,
+                   m_emotionParam.curr[MOUTH_Y]-m_emotionParam.curr[MOUTH_H]/2,
+                   m_emotionParam.curr[MOUTH_W],m_emotionParam.curr[MOUTH_H],MOUTH_RADIUS);
+    m_animFrameIndex++;
 }
 
 
