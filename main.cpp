@@ -68,6 +68,13 @@ int main(int argc, char *argv[])
             "FaceParams",                 // QML type name
             "Error: only enums"           // error message if instantiated in QML
         );
+    qmlRegisterUncreatableMetaObject(
+            Touch::staticMetaObject, // meta object created by Q_NAMESPACE
+            "diy",                   // QML import URI
+            1, 0,                         // major and minor version
+            "Touch",                 // QML type name
+            "Error: only enums"           // error message if instantiated in QML
+        );
 
     engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));
     if (engine.rootObjects().isEmpty())

@@ -3,6 +3,7 @@
 
 #include "StdTypes.h"
 
+class Imu;
 class Button;
 class SmoothMotion;
 class EmotionDisplay;
@@ -34,6 +35,7 @@ public:
     int getScreenHeight();
     unsigned char* getScreenData();
     float currentAngle(MOTOR motorID);
+    int touchState(TOUCH touchID);
     void executeTimeLoop();
     void executeMotionLoop();
     void executeAudioLoop();
@@ -48,6 +50,7 @@ protected:
     int m_appTimer;
     EMOTION m_currentEmotion;
     bool m_enableMotor;
+    Imu* m_imuList[MAX_IMU];
     Button* m_touchList[MAX_TOUCH];
     SmoothMotion* m_motionList[MAX_MOTOR];
     EmotionDisplay* m_emotionDisplay;

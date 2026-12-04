@@ -6,6 +6,7 @@ QT += qml quick qml
 CONFIG += c++11
 
 HEADERS += \
+    src/SAL/Imu.h \
     src/SAL/LCDLibrary.h \
     src/SAL/AudioPlayer.h \
     src/SAL/EmotionDisplay.h \
@@ -21,6 +22,7 @@ HEADERS += \
 
 SOURCES += \
     main.cpp \
+    src/SAL/Imu.cpp \
     src/SAL/LCDLibrary.cpp \
     src/SAL/AudioPlayer.cpp \
     src/SAL/EmotionDisplay.cpp \

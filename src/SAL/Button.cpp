@@ -20,7 +20,7 @@ void Button::checkState() {
             m_buttonState = BUTTON_PRESS;
         } else {
             m_buttonSignalHighTime = m_app->getSystemTime() - m_buttonSignalHighStartTime;
-            if(m_buttonSignalHighTime >5) {
+            if(m_buttonSignalHighTime >30) {
                 m_buttonState = BUTTON_HOLD;
             }
         }

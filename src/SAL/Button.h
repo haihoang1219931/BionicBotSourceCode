@@ -1,11 +1,7 @@
 #ifndef BUTTON_H
 #define BUTTON_H
 
-typedef enum {
-    BUTTON_NOMAL,
-    BUTTON_PRESS,
-    BUTTON_HOLD,
-}BUTTON_STATE;
+#include "StdTypes.h"
 
 class ApplicationController;
 class Button

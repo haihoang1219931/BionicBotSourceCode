@@ -63,6 +63,12 @@ typedef enum {
 } BODY_PARAM;
 
 typedef enum {
+    BUTTON_NOMAL,
+    BUTTON_PRESS,
+    BUTTON_HOLD,
+}BUTTON_STATE;
+
+typedef enum {
     EMOTION_STARTUP_1_LOGO,
     EMOTION_NORMAL_1_THICK_EYES,
     EMOTION_NORMAL_2_THIN_EYES,
@@ -82,6 +88,7 @@ typedef enum {
     INIT_STARTUP,
     SHOW_STARTUP
 } EMOTION_STARTUP_STATE;
+
 typedef enum {
     INIT_NORMAL_EYE,
     SHOW_NORMAL_EYE,
@@ -198,11 +205,26 @@ typedef enum {
 } EYE;
 
 typedef enum {
+    IMU_HEAD,
+    MAX_IMU
+} IMU;
+
+typedef enum {
     TOUCH_HEAD,
     TOUCH_BELLY,
     TOUCH_BACK,
+    BUTTON_HEART,
     MAX_TOUCH
 } TOUCH;
+
+typedef struct {
+    int ax;
+    int ay;
+    int az;
+    int gx;
+    int gy;
+    int gz;
+} ImuParam;
 
 typedef struct {
     int currentAngle;

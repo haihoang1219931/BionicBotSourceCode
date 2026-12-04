@@ -1,6 +1,7 @@
 #include "ApplicationSim.h"
 #include "MainProcess.h"
 #include "../src/SAL/SmoothMotion.h"
+#include "../src/SAL/Button.h"
 #include <stdio.h>
 #include <stdarg.h>
 #ifdef __linux__
@@ -20,6 +21,10 @@ ApplicationSim::ApplicationSim(MainProcess* mainProcess):
     m_motionList[MOTOR_ARM_LEFT]->setCurrentAngle(0);
     m_motionList[MOTOR_ARM_RIGHT]->setCurrentAngle(0);
     m_motionList[MOTOR_BODY]->setCurrentAngle(0);
+    m_touchList[TOUCH_HEAD] = false;
+    m_touchList[TOUCH_BACK] = false;
+    m_touchList[TOUCH_BELLY] = false;
+    m_touchList[BUTTON_HEART] = false;
 }
 
 ApplicationSim::~ApplicationSim()
@@ -96,5 +101,10 @@ void ApplicationSim::setMotorAngle(MOTOR motorID, int angle)
 
 bool ApplicationSim::isButtonPressed(TOUCH touchID)
 {
+    return m_touchList[touchID];
+}
 
+void ApplicationSim::setButtonPress(TOUCH touchID, bool pressed)
+{
+    m_touchList[touchID] = pressed;
 }

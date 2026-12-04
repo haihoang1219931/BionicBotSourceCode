@@ -16,8 +16,10 @@ public:
     void enableMotor(MOTOR motorID, bool enable) override;
     void setMotorAngle(MOTOR motorID, int angle) override;
     bool isButtonPressed(TOUCH touchID) override;
+    void setButtonPress(TOUCH touchID, bool pressed);
 private:
     MainProcess* m_mainProcess;
+    bool m_touchList[MAX_TOUCH];
     char m_command[MAX_COMMAND_LENGTH];
 };
 

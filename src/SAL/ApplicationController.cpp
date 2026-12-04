@@ -1,4 +1,5 @@
 #include "ApplicationController.h"
+#include "Imu.h"
 #include "Button.h"
 #include "SmoothMotion.h"
 #include "EmotionDisplay.h"
@@ -60,6 +61,11 @@ void ApplicationController::loopAutoMode() {
         if(emotionTask() == EMOTION_TASK_DONE) {
             this->printf("Starup done\r\n");
             setEmotion(EMOTION_NORMAL_1_THICK_EYES);
+        }
+        if(m_touchList[TOUCH_HEAD]->buttonState() == BUTTON_PRESS) {
+            setEmotion(EMOTION_UPSET_1_SHOW_EYES);
+        } else if(m_touchList[TOUCH_HEAD]->buttonState() == BUTTON_HOLD) {
+            setEmotion(EMOTION_HAPPY_1_SMILE);
         }
     }
         break;
@@ -207,6 +213,10 @@ float ApplicationController::currentAngle(MOTOR motorID)
     return m_motionList[motorID]->currentAngle();
 }
 
+int ApplicationController::touchState(TOUCH touchID)
+{
+    return m_touchList[touchID]->buttonState();
+}
 
 void ApplicationController::executeTimeLoop() {
     m_appTimer++;

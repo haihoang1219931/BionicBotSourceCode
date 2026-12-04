@@ -32,8 +32,21 @@ namespace FaceParams {
         MOUTH_H,
         MAX_FACE_PARAM
     };
-    Q_ENUM_NS(FACE_PARAM)
+    Q_ENUM_NS(FACE_PARAM);
 }
+
+namespace Touch {
+    Q_NAMESPACE
+    enum TOUCH{
+        TOUCH_HEAD,
+        TOUCH_BELLY,
+        TOUCH_BACK,
+        BUTTON_HEART,
+        MAX_TOUCH
+    };
+    Q_ENUM_NS(TOUCH);
+}
+
 class MainProcess : public QObject
 {
     Q_OBJECT
@@ -46,11 +59,14 @@ public:
     Q_INVOKABLE void setEmotionMode(int newMode);
     Q_INVOKABLE void setEmotion(int emotion, bool enableMotor = true);
     Q_INVOKABLE void setFaceParam(int paramId, int value);
+    Q_INVOKABLE void setButtonPress(int touchID, bool pressed);
+
 public Q_SLOTS:
     void setListAngle(int motorID, float angle);
 
 Q_SIGNALS:
     void listAngleChanged(QVariantList listAngle);
+    void listTouchChanged(QVariantList listTouch);
 
 public Q_SLOTS:
     void taskLoop();
@@ -70,6 +86,7 @@ private:
     VideoRender* m_render = nullptr;
     float m_captureStep;
     QVariantList m_listAngle;
+    QVariantList m_listTouch;
     QTimer *m_timer;
 };
 

@@ -23,6 +23,10 @@ MainProcess::MainProcess(QObject *parent) :
     {
         m_listAngle.append(0);
     }
+    for(int i=0; i< (int)MAX_TOUCH; i++)
+    {
+        m_listTouch.append("NORMAL");
+    }
     syncRobot();
 }
 
@@ -53,6 +57,14 @@ void MainProcess::syncRobot()
 //        printf("m_listAngle[%d] %f\r\n",i,m_listAngle[i].toFloat());
     }
     Q_EMIT listAngleChanged(m_listAngle);
+
+    for(int i=0; i< (int)MAX_TOUCH; i++)
+    {
+        int touchState = m_application->touchState((TOUCH)(i));
+        m_listTouch[i] = touchState == BUTTON_NOMAL?"Normal":
+                            (touchState == BUTTON_PRESS?"Press":"Hold");
+    }
+    Q_EMIT listTouchChanged(m_listTouch);
 }
 
 void MainProcess::taskLoop() {
@@ -147,6 +159,13 @@ void MainProcess::setEmotion(int emotion, bool enableMotor)
 void MainProcess::setFaceParam(int paramId, int value)
 {
     m_application->emotion()->setFaceParam((FACE_PARAM)paramId,value);
+}
+
+void MainProcess::setButtonPress(int touchID, bool pressed)
+{
+    printf("setButtonPress[%d] pressed[%d]\r\n",
+           touchID,pressed);
+    m_application->setButtonPress((TOUCH)touchID,pressed);
 }
 
 void MainProcess::setListAngle(int motorID, float angle)

@@ -49,6 +49,7 @@ void HardwareTimerSim::taskLoopMotion()
     m_app->executeMotionLoop();
     m_app->executeAudioLoop();
     m_app->executeOledLoop();
+    m_app->executeInputLoop();
     Q_EMIT faceLoopUpdated();
 }
 

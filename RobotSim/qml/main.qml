@@ -17,6 +17,11 @@ ApplicationWindow {
     property real servoLeftArm: 0   // Left arm swing (-90 to 150 deg)
     property real servoRightArm: 0 // Right arm swing (-90 to 150 deg)
 
+    property string touchHead: "Normal"
+    property string touchBack: "Normal"
+    property string touchBelly: "Normal"
+    property string buttonHeart: "Normal"
+
     // --- Single Function to Update All Servo Angles ---
     function updateServoAngles(head, body, leftArm, rightArm) {
         root.servoHead = Math.max(-45, Math.min(45, head))
@@ -27,6 +32,13 @@ ApplicationWindow {
 
     function paramChanged(paramIndex, value) {
         mainProcess.setFaceParam(paramIndex,value)
+    }
+
+    function updateTouchState(head,back,belly,heart) {
+        root.touchHead = head;
+        root.touchBack = back;
+        root.touchBelly = belly;
+        root.buttonHeart = heart;
     }
 
     // Smooth servo motor easing
@@ -126,6 +138,46 @@ ApplicationWindow {
             Button {
                 text: "Head Scan"
                 onClicked: root.updateServoAngles(42, -15, 95, -95)
+            }
+        }
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 10
+            Button {
+                text: "Head:" + root.touchHead
+                onPressed: {
+                    mainProcess.setButtonPress(Touch.TOUCH_HEAD,true);
+                }
+                onReleased: {
+                    mainProcess.setButtonPress(Touch.TOUCH_HEAD,false);
+                }
+            }
+            Button {
+                text: "Back:" + root.touchBack
+                onPressed: {
+                    mainProcess.setButtonPress(Touch.TOUCH_BACK,true);
+                }
+                onReleased: {
+                    mainProcess.setButtonPress(Touch.TOUCH_BACK,false);
+                }
+            }
+            Button {
+                text: "Belly:" + root.touchBelly
+                onPressed: {
+                    mainProcess.setButtonPress(Touch.TOUCH_BELLY,true);
+                }
+                onReleased: {
+                    mainProcess.setButtonPress(Touch.TOUCH_BELLY,false);
+                }
+            }
+            Button {
+                text: "Heart:" + root.buttonHeart
+                onPressed: {
+                    mainProcess.setButtonPress(Touch.BUTTON_HEART,true);
+                }
+                onReleased: {
+                    mainProcess.setButtonPress(Touch.BUTTON_HEART,false);
+                }
             }
         }
 
@@ -323,6 +375,12 @@ ApplicationWindow {
                                    listAngle[1],
                                    listAngle[2],
                                    listAngle[3]);
+        }
+        onListTouchChanged: {
+            root.updateTouchState(listTouch[Touch.TOUCH_HEAD],
+                                  listTouch[Touch.TOUCH_BACK],
+                                  listTouch[Touch.TOUCH_BELLY],
+                                  listTouch[Touch.BUTTON_HEART])
         }
     }
     Component.onCompleted: {
