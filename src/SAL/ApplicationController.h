@@ -31,11 +31,13 @@ public:
     virtual void enableMotor(MOTOR motorID, bool enable) = 0;
     virtual void setMotorAngle(MOTOR motorID, int angle) = 0;
     virtual bool isButtonPressed(TOUCH touchID) = 0;
+    virtual bool getImuParam(IMU imuID, float* paramArray) = 0;
+    void shockDetected(IMU imuID, float totalG);
+    void petDetected(TOUCH touchID, int elapseTime);
     int getScreenWidth();
     int getScreenHeight();
     unsigned char* getScreenData();
     float currentAngle(MOTOR motorID);
-    int touchState(TOUCH touchID);
     void executeTimeLoop();
     void executeMotionLoop();
     void executeAudioLoop();
@@ -48,7 +50,8 @@ private:
 protected:
     EMOTION_MODE m_emotionMode;
     int m_appTimer;
-    EMOTION m_currentEmotion;
+    EMOTION m_currEmotion;
+    EMOTION m_nextEmotion;
     bool m_enableMotor;
     Imu* m_imuList[MAX_IMU];
     Button* m_touchList[MAX_TOUCH];

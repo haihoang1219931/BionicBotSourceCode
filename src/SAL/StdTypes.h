@@ -63,6 +63,21 @@ typedef enum {
 } BODY_PARAM;
 
 typedef enum {
+    IMU_AX,
+    IMU_AY,
+    IMU_AZ,
+    IMU_GX,
+    IMU_GY,
+    IMU_GZ,
+    MAX_IMU_PARAM
+} IMU_PARAM;
+
+typedef enum {
+    IMU_NOMAL,
+    IMU_SHOCK
+}IMU_STATE;
+
+typedef enum {
     BUTTON_NOMAL,
     BUTTON_PRESS,
     BUTTON_HOLD,

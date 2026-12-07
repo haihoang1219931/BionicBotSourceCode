@@ -15,7 +15,7 @@
 ApplicationController::ApplicationController()
 {
     for(int i=0; i< (int)MAX_TOUCH; i++) {
-        m_touchList[i] = new Button(this);
+        m_touchList[i] = new Button((TOUCH)i,this);
     }
     for(int i=0; i< (int)MAX_MOTOR; i++) {
         m_motionList[i] = new SmoothMotion((MOTOR)i, this);
@@ -23,7 +23,8 @@ ApplicationController::ApplicationController()
     m_emotionDisplay = new EmotionDisplay(this, DISPLAY_WIDTH, DISPLAY_HEIGH);
     m_audioPlayer = new AudioPlayer(this);
     m_emotionMode = EMOTION_TEST_DISPLAY;
-    m_currentEmotion = EMOTION_STARTUP_1_LOGO;
+    m_currEmotion = EMOTION_STARTUP_1_LOGO;
+    m_nextEmotion = m_currEmotion;
 }
 
 ApplicationController::~ApplicationController() {
@@ -56,16 +57,14 @@ void ApplicationController::loop() {
 }
 
 void ApplicationController::loopAutoMode() {
-    switch (m_currentEmotion) {
+    if(m_currEmotion != m_nextEmotion) {
+        m_currEmotion =  m_nextEmotion;
+    }
+    switch (m_currEmotion) {
     case EMOTION_STARTUP_1_LOGO: {
         if(emotionTask() == EMOTION_TASK_DONE) {
             this->printf("Starup done\r\n");
             setEmotion(EMOTION_NORMAL_1_THICK_EYES);
-        }
-        if(m_touchList[TOUCH_HEAD]->buttonState() == BUTTON_PRESS) {
-            setEmotion(EMOTION_UPSET_1_SHOW_EYES);
-        } else if(m_touchList[TOUCH_HEAD]->buttonState() == BUTTON_HOLD) {
-            setEmotion(EMOTION_HAPPY_1_SMILE);
         }
     }
         break;
@@ -142,7 +141,7 @@ void ApplicationController::loopAutoMode() {
 
 void ApplicationController::loopTestDisplayMode() {
     if(emotionTask() == EMOTION_TASK_DONE)
-        setEmotion(m_currentEmotion, false);
+        setEmotion(m_currEmotion, false);
 }
 
 void ApplicationController::loopTestBotMode() {
@@ -164,13 +163,13 @@ EMOTION_STATE ApplicationController::emotionTask() {
 }
 
 EMOTION ApplicationController::currentEmotion() {
-    return m_currentEmotion;
+    return m_currEmotion;
 }
 
 void ApplicationController::setEmotion(EMOTION emotion, bool enableMotor) {
 //    if(m_currentEmotion != emotion)
     {
-        m_currentEmotion = emotion;
+        m_nextEmotion = emotion;
         m_enableMotor = enableMotor;
         m_emotionDisplay->setEmotionTarget(emotion);
 //        if(enableMotor) {
@@ -181,7 +180,7 @@ void ApplicationController::setEmotion(EMOTION emotion, bool enableMotor) {
 //        }
 //#ifdef DEBUG_COMMAND
         this->printf("%s mode[%d] Emotion[%d]\r\n",
-                     __FUNCTION__,m_emotionMode,m_currentEmotion);
+                     __FUNCTION__,m_emotionMode,m_nextEmotion);
 //#endif
     }
 }
@@ -198,6 +197,20 @@ int ApplicationController::getScreenWidth()
     return m_emotionDisplay->getScreenWidth();
 }
 
+void ApplicationController::shockDetected(IMU imuID,float totalG)
+{
+    if(imuID == IMU_HEAD) {
+        setEmotion(EMOTION_UPSET_1_SHOW_EYES);
+    }
+}
+
+void ApplicationController::petDetected(TOUCH touchID, int elapseTime)
+{
+    if(touchID == TOUCH_HEAD) {
+        setEmotion(EMOTION_HAPPY_1_SMILE);
+    }
+}
+
 int ApplicationController::getScreenHeight()
 {
     return m_emotionDisplay->getScreenHeight();
@@ -211,11 +224,6 @@ unsigned char* ApplicationController::getScreenData()
 float ApplicationController::currentAngle(MOTOR motorID)
 {
     return m_motionList[motorID]->currentAngle();
-}
-
-int ApplicationController::touchState(TOUCH touchID)
-{
-    return m_touchList[touchID]->buttonState();
 }
 
 void ApplicationController::executeTimeLoop() {
@@ -242,8 +250,10 @@ void ApplicationController::executeOledLoop()
 void ApplicationController::executeInputLoop()
 {
     for(int touchID = 0; touchID < MAX_TOUCH; touchID++) {
-        bool touchPressed = isButtonPressed((TOUCH)touchID);
-        m_touchList[touchID]->setPressed(touchPressed);
         m_touchList[touchID]->checkState();
+    }
+
+    for(int imuID = 0; imuID < MAX_IMU; imuID++) {
+        m_imuList[imuID]->checkState();
     }
 }

@@ -16,10 +16,14 @@ public:
     void enableMotor(MOTOR motorID, bool enable) override;
     void setMotorAngle(MOTOR motorID, int angle) override;
     bool isButtonPressed(TOUCH touchID) override;
+    bool getImuParam(IMU imuID, float* paramArray) override;
     void setButtonPress(TOUCH touchID, bool pressed);
+    void simulateShock(IMU imuID);
+    int touchState(TOUCH touchID);
 private:
     MainProcess* m_mainProcess;
-    bool m_touchList[MAX_TOUCH];
+    bool m_touchSimList[MAX_TOUCH];
+    float m_imuSimList[MAX_IMU];
     char m_command[MAX_COMMAND_LENGTH];
 };
 

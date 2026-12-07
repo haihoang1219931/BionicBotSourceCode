@@ -47,6 +47,15 @@ namespace Touch {
     Q_ENUM_NS(TOUCH);
 }
 
+namespace SimImu {
+    Q_NAMESPACE
+    enum IMU{
+        IMU_HEAD,
+        MAX_IMU
+    };
+    Q_ENUM_NS(IMU);
+}
+
 class MainProcess : public QObject
 {
     Q_OBJECT
@@ -60,6 +69,7 @@ public:
     Q_INVOKABLE void setEmotion(int emotion, bool enableMotor = true);
     Q_INVOKABLE void setFaceParam(int paramId, int value);
     Q_INVOKABLE void setButtonPress(int touchID, bool pressed);
+    Q_INVOKABLE void simulateShock(int imuID);
 
 public Q_SLOTS:
     void setListAngle(int motorID, float angle);

@@ -7,7 +7,7 @@ class ApplicationController;
 class Button
 {
 public:
-    Button(ApplicationController* app);
+    Button(TOUCH id, ApplicationController* app);
     void checkState();
     void setPressed(bool pressed);
     BUTTON_STATE buttonState();
@@ -15,11 +15,12 @@ public:
 
 private:
     ApplicationController* m_app;
+    TOUCH m_id;
+    BUTTON_STATE m_buttonState;
     bool m_buttonSignalHigh;
     long m_buttonSignalHighStartTime;
     long m_buttonSignalHighTime;
     bool m_buttonSignalHandling;
-    BUTTON_STATE m_buttonState;
 };
 
 #endif // BUTTON_H

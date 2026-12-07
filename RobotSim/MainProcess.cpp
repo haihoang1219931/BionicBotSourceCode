@@ -168,6 +168,11 @@ void MainProcess::setButtonPress(int touchID, bool pressed)
     m_application->setButtonPress((TOUCH)touchID,pressed);
 }
 
+void MainProcess::simulateShock(int imuID)
+{
+
+}
+
 void MainProcess::setListAngle(int motorID, float angle)
 {
     m_listAngle[motorID] = angle;

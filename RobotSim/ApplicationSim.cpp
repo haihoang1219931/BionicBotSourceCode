@@ -21,10 +21,10 @@ ApplicationSim::ApplicationSim(MainProcess* mainProcess):
     m_motionList[MOTOR_ARM_LEFT]->setCurrentAngle(0);
     m_motionList[MOTOR_ARM_RIGHT]->setCurrentAngle(0);
     m_motionList[MOTOR_BODY]->setCurrentAngle(0);
-    m_touchList[TOUCH_HEAD] = false;
-    m_touchList[TOUCH_BACK] = false;
-    m_touchList[TOUCH_BELLY] = false;
-    m_touchList[BUTTON_HEART] = false;
+    m_touchSimList[TOUCH_HEAD] = false;
+    m_touchSimList[TOUCH_BACK] = false;
+    m_touchSimList[TOUCH_BELLY] = false;
+    m_touchSimList[BUTTON_HEART] = false;
 }
 
 ApplicationSim::~ApplicationSim()
@@ -104,7 +104,27 @@ bool ApplicationSim::isButtonPressed(TOUCH touchID)
     return m_touchList[touchID];
 }
 
+bool ApplicationSim::getImuParam(IMU imuID, float* paramArray)
+{
+    for(int paramID = 0; paramID < MAX_IMU_PARAM; paramID ++) {
+        paramArray[paramID] = m_imuSimList[paramID];
+    }
+    return true;
+}
+
 void ApplicationSim::setButtonPress(TOUCH touchID, bool pressed)
 {
-    m_touchList[touchID] = pressed;
+    m_touchSimList[touchID] = pressed;
+}
+
+void ApplicationSim::simulateShock(IMU imuID)
+{
+    for(int paramID = 0; paramID < MAX_IMU_PARAM; paramID ++) {
+        m_imuSimList[paramID] = 4096;
+    }
+}
+
+int ApplicationSim::touchState(TOUCH touchID)
+{
+    return m_touchList[touchID]->buttonState();
 }
