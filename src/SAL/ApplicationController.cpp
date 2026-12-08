@@ -257,3 +257,15 @@ void ApplicationController::executeInputLoop()
         m_imuList[imuID]->checkState();
     }
 }
+
+bool ApplicationController::playAudio(const char* filePath) {
+    return m_audioPlayer ? m_audioPlayer->play(filePath) : false;
+}
+
+void ApplicationController::stopAudio() {
+    if (m_audioPlayer) m_audioPlayer->stop();
+}
+
+bool ApplicationController::isAudioPlaying() const {
+    return m_audioPlayer ? m_audioPlayer->isPlaying() : false;
+}

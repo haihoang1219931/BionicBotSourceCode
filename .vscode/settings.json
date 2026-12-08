@@ -24,7 +24,7 @@
         "target/esp32s3.cfg"
     ],
     "idf.port": "detect",
-    "idf.currentSetup": "D:\\ESP\\v6.1\\esp-idf",
+    "idf.currentSetup": "C:\\esp\\v6.1.1\\esp-idf",
     "idf.customExtraVars": {
         "IDF_TARGET": "esp32s3"
     },

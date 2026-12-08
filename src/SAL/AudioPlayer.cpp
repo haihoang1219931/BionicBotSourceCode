@@ -1,41 +1,71 @@
 #include "AudioPlayer.h"
 #include "ApplicationController.h"
 
-AudioPlayer::AudioPlayer(ApplicationController* app):
-    m_app(app)
-{
-
-}
-void AudioPlayer::changeAudio(char* audioFile)
-{
-
+AudioPlayer::AudioPlayer(ApplicationController* app)
+    : m_app(app),
+      m_state(AUDIO_IDLE) {
 }
 
-AUDIO_PLAYER_STATE AudioPlayer::currentState()
-{
-    return m_audioState;
+AudioPlayer::~AudioPlayer() {
+    stop();
 }
 
-AUDIO_PLAYER_STATE AudioPlayer::audioPlayerMainFuntion() {
-    AUDIO_PLAYER_STATE currentState = m_audioState;
-    switch (currentState) {
-    case AUDIO_PLAYER_IDLE:
-    {
+bool AudioPlayer::play(const char* filePath) {
+    stop();
+    if (!m_app || !filePath) {
+        m_state = AUDIO_ERROR;
+        return false;
+    }
 
+    if (m_app->startAudioFile(filePath)) {
+        m_state = AUDIO_PLAYING;
+        return true;
     }
-        break;
-    case AUDIO_PLAYER_INIT:
-    {
 
-    }
-        break;
-    case AUDIO_PLAYER_INPROGRESS:
-    {
+    m_state = AUDIO_ERROR;
+    return false;
+}
 
+void AudioPlayer::pause() {
+    if (m_state == AUDIO_PLAYING) {
+        m_state = AUDIO_PAUSED;
     }
-        break;
-    case AUDIO_PLAYER_DONE:
-        break;
+}
+
+void AudioPlayer::resume() {
+    if (m_state == AUDIO_PAUSED) {
+        m_state = AUDIO_PLAYING;
     }
-    return currentState;
+}
+
+void AudioPlayer::stop() {
+    if (m_state != AUDIO_IDLE && m_app) {
+        m_app->stopAudioFile();
+    }
+    m_state = AUDIO_IDLE;
+}
+
+AUDIO_STATE AudioPlayer::currentState() const {
+    return m_state;
+}
+
+bool AudioPlayer::isPlaying() const {
+    return m_state == AUDIO_PLAYING;
+}
+
+void AudioPlayer::audioPlayerMainFuntion() {
+    if (m_state != AUDIO_PLAYING || !m_app) {
+        return;
+    }
+
+    // Advance one frame/chunk via platform implementation:
+    //  1 = still playing, 0 = finished (EOF), -1 = error
+    int status = m_app->stepAudioDecode();
+    if (status == 0) {
+        m_app->stopAudioFile();
+        m_state = AUDIO_DONE;
+    } else if (status < 0) {
+        m_app->stopAudioFile();
+        m_state = AUDIO_ERROR;
+    }
 }

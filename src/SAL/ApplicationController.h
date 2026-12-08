@@ -32,6 +32,12 @@ public:
     virtual void setMotorAngle(MOTOR motorID, int angle) = 0;
     virtual bool isButtonPressed(TOUCH touchID) = 0;
     virtual bool getImuParam(IMU imuID, float* paramArray) = 0;
+    virtual bool startAudioFile(const char* filePath) = 0;
+    virtual int stepAudioDecode() = 0;
+    virtual void stopAudioFile() = 0;
+    bool playAudio(const char* filePath);
+    void stopAudio();
+    bool isAudioPlaying() const;
     void shockDetected(IMU imuID, float totalG);
     void petDetected(TOUCH touchID, int elapseTime);
     int getScreenWidth();

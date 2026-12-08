@@ -17,8 +17,13 @@ if(CMAKE_SCRIPT_MODE_FILE OR ROBOT_ESP_PROJECT_DEFINED)
         REQUIRES 
             driver
             esp_driver_ledc
-            esp_lcd 
+            esp_lcd
+            esp_driver_spi
             esp_timer
+            esp_driver_i2s
+            fatfs
+            sdmmc
+            espressif__esp_audio_codec
     )
 else()
     # Runs once on the top-level project pass

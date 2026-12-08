@@ -2,7 +2,7 @@ TARGET = BionicBot
 TEMPLATE = app
 CONFIG += c++11 no_keywords console
 
-QT += qml quick qml
+QT += qml quick qml multimedia
 CONFIG += c++11
 
 HEADERS += \

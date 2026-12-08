@@ -2,6 +2,10 @@
 #include "MainProcess.h"
 #include "../src/SAL/SmoothMotion.h"
 #include "../src/SAL/Button.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QUrl>
 #include <stdio.h>
 #include <stdarg.h>
 #ifdef __linux__
@@ -12,10 +16,11 @@
 #include <windows.h>
 #else
 #endif
-ApplicationSim::ApplicationSim(MainProcess* mainProcess):
-    m_mainProcess(mainProcess)
+
+ApplicationSim::ApplicationSim(MainProcess* mainProcess)
+    : m_mainProcess(mainProcess)
 {
-    memset(m_command,0x00U, sizeof(m_command));
+    memset(m_command, 0x00U, sizeof(m_command));
     initRobot();
     m_motionList[MOTOR_HEAD]->setCurrentAngle(0);
     m_motionList[MOTOR_ARM_LEFT]->setCurrentAngle(0);
@@ -29,15 +34,105 @@ ApplicationSim::ApplicationSim(MainProcess* mainProcess):
 
 ApplicationSim::~ApplicationSim()
 {
-
+    stopAudioFile();
+    delete m_mediaPlayer;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    delete m_audioOutput;
+#endif
 }
 
 #define FREQUENCY_TIMER1 1250.0f
 void ApplicationSim::initRobot()
 {
-
+    if (!m_mediaPlayer) {
+        m_mediaPlayer = new QMediaPlayer();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        m_audioOutput = new QAudioOutput();
+        m_audioOutput->setVolume(0.8f); // 80% simulator volume
+        m_mediaPlayer->setAudioOutput(m_audioOutput);
+#else
+        m_mediaPlayer->setVolume(80);
+#endif
+    }
 }
 
+bool ApplicationSim::startAudioFile(const char* filePath)
+{
+    if (!m_mediaPlayer || !filePath) {
+        return false;
+    }
+
+    stopAudioFile();
+    m_simAudioError = false;
+
+    QString pathStr = QString::fromUtf8(filePath);
+    // Map ESP32 "/sdcard/..." path to local "<appDir>/sdcard/..." folder
+    if (pathStr.startsWith("/sdcard/")) {
+        pathStr = QCoreApplication::applicationDirPath() + pathStr;
+    }
+
+    QFileInfo fileInfo(pathStr);
+    if (!fileInfo.exists() || !fileInfo.isFile()) {
+        this->printf("SimAudio: File not found: %s\r\n", qPrintable(fileInfo.absoluteFilePath()));
+        m_simAudioError = true;
+        return false;
+    }
+
+    this->printf("SimAudio: Playing %s\r\n", qPrintable(fileInfo.absoluteFilePath()));
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    m_mediaPlayer->setSource(QUrl::fromLocalFile(fileInfo.absoluteFilePath()));
+#else
+    m_mediaPlayer->setMedia(QUrl::fromLocalFile(fileInfo.absoluteFilePath()));
+#endif
+
+    m_mediaPlayer->play();
+    return true;
+}
+
+int ApplicationSim::stepAudioDecode()
+{
+    if (!m_mediaPlayer || m_simAudioError) {
+        return -1;
+    }
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    if (m_mediaPlayer->error() != QMediaPlayer::NoError) {
+        this->printf("SimAudio Error: %s\r\n", qPrintable(m_mediaPlayer->errorString()));
+        return -1;
+    }
+    QMediaPlayer::PlaybackState state = m_mediaPlayer->playbackState();
+    if (state == QMediaPlayer::PlayingState) {
+        return 1; // Still playing
+    }
+    if (state == QMediaPlayer::StoppedState &&
+        m_mediaPlayer->mediaStatus() == QMediaPlayer::EndOfMedia) {
+        return 0; // Finished
+    }
+    return 1; // Loading / buffering
+#else
+    if (m_mediaPlayer->error() != QMediaPlayer::NoError) {
+        this->printf("SimAudio Error: %s\r\n", qPrintable(m_mediaPlayer->errorString()));
+        return -1;
+    }
+    QMediaPlayer::State state = m_mediaPlayer->state();
+    if (state == QMediaPlayer::PlayingState) {
+        return 1;
+    }
+    if (state == QMediaPlayer::StoppedState &&
+        m_mediaPlayer->mediaStatus() == QMediaPlayer::EndOfMedia) {
+        return 0;
+    }
+    return 1;
+#endif
+}
+
+void ApplicationSim::stopAudioFile()
+{
+    if (m_mediaPlayer) {
+        m_mediaPlayer->stop();
+    }
+}
 
 int ApplicationSim::printf(const char *fmt, ...)
 {

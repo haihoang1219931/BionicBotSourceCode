@@ -1,13 +1,20 @@
 #include "ApplicationESP.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_audio_dec_default.h"
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_ssd1306.h"
+#include "esp_vfs_fat.h"
+#include "sdmmc_cmd.h"
+#include "driver/sdspi_host.h"
+#include "driver/spi_common.h"
 #include "esp_log.h"
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <math.h>
+
 #ifndef max
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 #endif
@@ -30,6 +37,17 @@ constexpr int SERVO_MIN_PULSE_US             = 500;
 constexpr int SERVO_CENTER_PULSE_US          = 1500;
 constexpr int SERVO_MAX_PULSE_US             = 2500;
 
+// SD Card SPI Pins (Conflict-free from OLED 8/9 and Servos 11-14)
+constexpr gpio_num_t SD_CS_PIN    = GPIO_NUM_4;
+constexpr gpio_num_t SD_MOSI_PIN  = GPIO_NUM_5;
+constexpr gpio_num_t SD_CLK_PIN   = GPIO_NUM_6;
+constexpr gpio_num_t SD_MISO_PIN  = GPIO_NUM_7;
+
+// MAX98357A I2S Pins
+constexpr gpio_num_t I2S_BCLK_PIN = GPIO_NUM_15;
+constexpr gpio_num_t I2S_LRC_PIN  = GPIO_NUM_16;
+constexpr gpio_num_t I2S_DOUT_PIN = GPIO_NUM_17;
+
 // Change these GPIOs to match your ESP32-S3 servo wiring
 constexpr gpio_num_t SERVO_PINS[MAX_MOTOR] = {
     GPIO_NUM_11, // MOTOR_HEAD
@@ -51,17 +69,27 @@ ApplicationESP::ApplicationESP(i2c_port_num_t i2cPort,
 }
 
 ApplicationESP::~ApplicationESP() {
+    stopAudioFile();
     if (m_timer60Hz) {
         esp_timer_stop(m_timer60Hz);
         esp_timer_delete(m_timer60Hz);
     }
+    if (m_i2sTxHandle) {
+        i2s_channel_disable(m_i2sTxHandle);
+        i2s_del_channel(m_i2sTxHandle);
+    }
+    std::free(m_audioInBuf);
+    std::free(m_audioOutBuf);
+    esp_audio_dec_unregister_default();
 }
 
 void ApplicationESP::initRobot() {
     initOled();
     initServos();
+    initSdCard();
+    initAudioI2s();
     initTimer60Hz();
-    this->printf("Robot initialized with independent %dHz OLED timer",60);
+    this->printf("Robot initialized with 60Hz OLED/Servo timer & I2S Audio");
 }
 
 void ApplicationESP::initOled() {
@@ -254,5 +282,187 @@ void ApplicationESP::enableHardwareTimer(bool enable) {
         if (esp_timer_is_active(m_timer60Hz)) {
             esp_timer_stop(m_timer60Hz);
         }
+    }
+}
+
+void ApplicationESP::initSdCard() {
+    esp_vfs_fat_sdmmc_mount_config_t mount_config = {
+        .format_if_mount_failed = false,
+        .max_files = 5,
+        .allocation_unit_size = 16 * 1024
+    };
+    sdmmc_card_t *card = nullptr;
+    sdmmc_host_t host = SDSPI_HOST_DEFAULT();
+
+    spi_bus_config_t bus_cfg = {};
+    bus_cfg.mosi_io_num = SD_MOSI_PIN;
+    bus_cfg.miso_io_num = SD_MISO_PIN;
+    bus_cfg.sclk_io_num = SD_CLK_PIN;
+    bus_cfg.quadwp_io_num = -1;
+    bus_cfg.quadhd_io_num = -1;
+    bus_cfg.max_transfer_sz = 4096;
+
+    if (spi_bus_initialize(static_cast<spi_host_device_t>(host.slot), &bus_cfg, SDSPI_DEFAULT_DMA) != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to init SPI bus for SD card");
+        return;
+    }
+
+    sdspi_device_config_t slot_config = SDSPI_DEVICE_CONFIG_DEFAULT();
+    slot_config.gpio_cs = SD_CS_PIN;
+    slot_config.host_id = static_cast<spi_host_device_t>(host.slot);
+
+    esp_err_t ret = esp_vfs_fat_sdspi_mount("/sdcard", &host, &slot_config, &mount_config, &card);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to mount SD card (%s)", esp_err_to_name(ret));
+    } else {
+        ESP_LOGI(TAG, "SD card mounted at /sdcard");
+    }
+}
+
+void ApplicationESP::initAudioI2s() {
+    esp_audio_dec_register_default();
+    m_audioInBuf = static_cast<uint8_t*>(std::malloc(m_audioInBufSize));
+    m_audioOutBuf = static_cast<uint8_t*>(std::malloc(m_audioOutBufSize));
+
+    i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+    chan_cfg.auto_clear = true;
+    chan_cfg.dma_desc_num = 8;
+    chan_cfg.dma_frame_num = 512;
+    ESP_ERROR_CHECK(i2s_new_channel(&chan_cfg, &m_i2sTxHandle, nullptr));
+
+    i2s_std_config_t std_cfg = {
+        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(44100),
+        .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO),
+        .gpio_cfg = {
+            .mclk = I2S_GPIO_UNUSED,
+            .bclk = I2S_BCLK_PIN,
+            .ws = I2S_LRC_PIN,
+            .dout = I2S_DOUT_PIN,
+            .din = I2S_GPIO_UNUSED,
+            .invert_flags = { .mclk_inv = false, .bclk_inv = false, .ws_inv = false },
+        },
+    };
+    ESP_ERROR_CHECK(i2s_channel_init_std_mode(m_i2sTxHandle, &std_cfg));
+    ESP_ERROR_CHECK(i2s_channel_enable(m_i2sTxHandle));
+}
+
+void ApplicationESP::updateI2sClock(uint32_t sampleRate, uint8_t channels) {
+    if (!m_i2sTxHandle) return;
+    i2s_channel_disable(m_i2sTxHandle);
+
+    i2s_std_clk_config_t clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(sampleRate);
+    i2s_std_slot_config_t slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(
+        I2S_DATA_BIT_WIDTH_16BIT,
+        (channels == 1) ? I2S_SLOT_MODE_MONO : I2S_SLOT_MODE_STEREO
+    );
+
+    i2s_channel_reconfig_std_clock(m_i2sTxHandle, &clk_cfg);
+    i2s_channel_reconfig_std_slot(m_i2sTxHandle, &slot_cfg);
+    i2s_channel_enable(m_i2sTxHandle);
+}
+
+bool ApplicationESP::startAudioFile(const char* filePath) {
+    stopAudioFile();
+
+    m_audioFile = std::fopen(filePath, "rb");
+    if (!m_audioFile) {
+        ESP_LOGE(TAG, "Failed to open %s", filePath);
+        return false;
+    }
+
+    esp_audio_simple_dec_cfg_t cfg = {
+        .dec_type = ESP_AUDIO_SIMPLE_DEC_TYPE_MP3,
+        .use_frame_dec = false,
+    };
+    if (esp_audio_simple_dec_open(&cfg, &m_decHandle) != ESP_AUDIO_ERR_OK) {
+        std::fclose(m_audioFile);
+        m_audioFile = nullptr;
+        return false;
+    }
+
+    m_audioInBytesLeft = 0;
+    m_audioInOffset = 0;
+    m_i2sConfigured = false;
+    m_audioEof = false;
+    return true;
+}
+
+int ApplicationESP::stepAudioDecode() {
+    if (!m_audioFile || !m_decHandle || !m_i2sTxHandle) {
+        return -1;
+    }
+
+    // 1. Refill compressed MP3 buffer from SD card when below 50%
+    if (!m_audioEof && m_audioInBytesLeft < (m_audioInBufSize / 2)) {
+        if (m_audioInBytesLeft > 0 && m_audioInOffset > 0) {
+            std::memmove(m_audioInBuf, m_audioInBuf + m_audioInOffset, m_audioInBytesLeft);
+        }
+        m_audioInOffset = 0;
+        size_t bytesRead = std::fread(m_audioInBuf + m_audioInBytesLeft, 1,
+                                      m_audioInBufSize - m_audioInBytesLeft, m_audioFile);
+        if (bytesRead == 0) {
+            m_audioEof = true;
+        } else {
+            m_audioInBytesLeft += bytesRead;
+        }
+    }
+
+    // 2. Decode one MP3 frame
+    esp_audio_simple_dec_raw_t raw = {
+        .buffer = m_audioInBuf + m_audioInOffset,
+        .len = static_cast<uint32_t>(m_audioInBytesLeft),
+        .eos = m_audioEof,
+    };
+    esp_audio_simple_dec_out_t outFrame = {
+        .buffer = m_audioOutBuf,
+        .len = static_cast<uint32_t>(m_audioOutBufSize),
+    };
+
+    esp_audio_err_t ret = esp_audio_simple_dec_process(m_decHandle, &raw, &outFrame);
+    if (ret == ESP_AUDIO_ERR_BUFF_NOT_ENOUGH) {
+        m_audioOutBufSize = outFrame.needed_size;
+        m_audioOutBuf = static_cast<uint8_t*>(std::realloc(m_audioOutBuf, m_audioOutBufSize));
+        return 1; // Retry with resized buffer on next tick
+    }
+    if (ret != ESP_AUDIO_ERR_OK) {
+        ESP_LOGE(TAG, "MP3 decode error: %d", ret);
+        return -1;
+    }
+
+    m_audioInOffset += raw.consumed;
+    m_audioInBytesLeft -= raw.consumed;
+
+    // 3. Configure I2S clock on first decoded frame
+    if (!m_i2sConfigured && outFrame.decoded_size > 0) {
+        esp_audio_simple_dec_info_t info;
+        if (esp_audio_simple_dec_get_info(m_decHandle, &info) == ESP_AUDIO_ERR_OK) {
+            updateI2sClock(info.sample_rate, info.channel);
+            m_i2sConfigured = true;
+        }
+    }
+
+    // 4. Stream PCM samples to MAX98357A via I2S DMA
+    if (outFrame.decoded_size > 0) {
+        size_t written = 0;
+        i2s_channel_write(m_i2sTxHandle, outFrame.buffer, outFrame.decoded_size,
+                          &written, pdMS_TO_TICKS(20));
+    }
+
+    // 5. Return 0 when end-of-stream is reached
+    if (m_audioEof && outFrame.decoded_size == 0 && m_audioInBytesLeft == 0) {
+        return 0;
+    }
+
+    return 1;
+}
+
+void ApplicationESP::stopAudioFile() {
+    if (m_audioFile) {
+        std::fclose(m_audioFile);
+        m_audioFile = nullptr;
+    }
+    if (m_decHandle) {
+        esp_audio_simple_dec_close(m_decHandle);
+        m_decHandle = nullptr;
     }
 }
