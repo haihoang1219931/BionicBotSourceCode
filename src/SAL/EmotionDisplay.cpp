@@ -17,10 +17,16 @@
 #define EYE_BLINK_TIME 5
 #define MOUTH_HEIGHT 30
 #define MOUTH_WIDTH 60
-#define MOUTH_CENTER_X DISPLAY_WIDTH/2;
+#define MOUTH_CENTER_X DISPLAY_WIDTH/2
 #define MOUTH_CENTER_Y DISPLAY_HEIGHT*5/8
 #ifndef max
 #define max(a,b) a>b?a:b
+#endif
+#ifdef ESP32
+    #include "esp_random.h"
+    #ifndef rand
+        #define rand esp_random
+    #endif
 #endif
 EmotionDisplay::EmotionDisplay(ApplicationController* app, int width, int height):
     m_width(width),
@@ -103,6 +109,10 @@ void EmotionDisplay::setEmotionTarget(EMOTION emotion)
         m_animState = INIT_UPSET_CRY;
     }
         break;
+    case MAX_EMOTION:
+    default: {
+        
+    }
     }
 }
 
@@ -207,6 +217,10 @@ bool EmotionDisplay::isEmotionReachTarget(FACE_PARAM param)
 void EmotionDisplay::displayMainFuntion()
 {
     switch (m_displayState) {
+    case DISPLAY_IDLE: {
+        // Do nothing
+    }
+        break;
     case DISPLAY_INIT: {
         m_displayState = DISPLAY_MOVE;
     }
@@ -261,11 +275,19 @@ void EmotionDisplay::displayMainFuntion()
             emotionUpsetCry();
         }
             break;
+        case MAX_EMOTION: {
+            // Implement delay logic if needed
+        }
+            break;
         }
     }
         break;
     case DISPLAY_DONE: {
-
+        // Implement delay logic if needed
+    }
+        break;
+    case DISPLAY_DELAY: {
+        // Implement delay logic if needed
     }
         break;
     }
@@ -738,8 +760,8 @@ void EmotionDisplay::emotionAngryShowTeeth()
     }
         break;
     case SHOW_ANGRY_EYES: {
-        m_emotionParam.curr[MOUTH_X] = MOUTH_CENTER_X + rand()%3-5;
-        m_emotionParam.curr[MOUTH_Y] = MOUTH_CENTER_Y+5 + rand()%3-5;
+        m_emotionParam.curr[MOUTH_X] = MOUTH_CENTER_X - 5 + (rand()%3);
+        m_emotionParam.curr[MOUTH_Y] = MOUTH_CENTER_Y - 5 + 5 + (rand()%3);
         if(m_animFrameIndex == 45) {
             m_displayState = DISPLAY_DONE;
         }

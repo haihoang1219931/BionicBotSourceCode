@@ -4,7 +4,7 @@
 #define SHOCK_THRESHOLD_G 2.5
 #define COOLDOWN_MS 500
 
-Imu::Imu(ApplicationController* app, IMU id):
+Imu::Imu(IMU id, ApplicationController* app):
     m_app(app),
     m_imuState(IMU_NOMAL),
     m_id(id),

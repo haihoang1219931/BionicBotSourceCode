@@ -1,11 +1,11 @@
+#define ROBOT_PLATFORM
 #ifdef ROBOT_PLATFORM
 #include "ApplicationESP.h"
 
+static ApplicationESP robot;
 extern "C" void app_main(void)
-{
-    static ApplicationESP robot(I2C_NUM_0, GPIO_NUM_8, GPIO_NUM_9, 0x3C, true);
+{    
     robot.initRobot(); // Initializes OLED and starts the 60 Hz timer
-
     while (true)
     {
         // Run main state machine & motion updates

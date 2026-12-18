@@ -20,6 +20,9 @@ ApplicationController::ApplicationController()
     for(int i=0; i< (int)MAX_MOTOR; i++) {
         m_motionList[i] = new SmoothMotion((MOTOR)i, this);
     }
+    for(int i=0; i< (int)MAX_IMU; i++) {
+        m_imuList[i] = new Imu((IMU)i, this);
+    }
     m_emotionDisplay = new EmotionDisplay(this, DISPLAY_WIDTH, DISPLAY_HEIGH);
     m_audioPlayer = new AudioPlayer(this);
     m_emotionMode = EMOTION_TEST_DISPLAY;
@@ -134,6 +137,10 @@ void ApplicationController::loopAutoMode() {
         if(emotionTask() == EMOTION_TASK_DONE) {
             setEmotion(EMOTION_UPSET_1_SHOW_EYES);
         }
+    }
+        break;
+    case MAX_EMOTION: {
+        // Implement delay logic if needed
     }
         break;
     }

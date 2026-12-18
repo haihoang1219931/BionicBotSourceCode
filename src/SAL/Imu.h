@@ -7,7 +7,7 @@ class ApplicationController;
 class Imu
 {
 public:
-    Imu(ApplicationController* app, IMU id);
+    Imu(IMU id,ApplicationController* app);
     void setParam(int param, float value);
     float getValue(int param);
     void checkState();

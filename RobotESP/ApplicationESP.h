@@ -9,16 +9,14 @@
 #include "esp_audio_simple_dec.h"
 #include "esp_lcd_panel_ops.h"
 #include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include <cstdint>
 #include <cstdio>
 
 class ApplicationESP : public ApplicationController {
 public:
-    ApplicationESP(i2c_port_num_t i2cPort = I2C_NUM_0,
-                   gpio_num_t sdaPin = GPIO_NUM_8,
-                   gpio_num_t sclPin = GPIO_NUM_9,
-                   uint8_t i2cAddr = 0x3C,
-                   bool rotate180 = true);
+    ApplicationESP();
     virtual ~ApplicationESP();
 
     // Overrides from ApplicationController
@@ -29,6 +27,8 @@ public:
     void enableHardwareTimer(bool enable) override;
     void enableMotor(MOTOR motorID, bool enable) override;
     void setMotorAngle(MOTOR motorID, int angle) override;
+    bool isButtonPressed(TOUCH touchID) override;
+    bool getImuParam(IMU imuID, float* paramArray) override;
 
     // Audio Hardware & Decoder Overrides
     bool startAudioFile(const char* filePath) override;
@@ -43,19 +43,24 @@ private:
     void initSdCard();
     void initAudioI2s();
     void initTimer60Hz();
+    bool initMPU6050();
+    void initTouchSensors();
     void updateI2sClock(uint32_t sampleRate, uint8_t channels);
     uint32_t angleToDuty(int angle) const;
     static void onTimer60Hz(void *arg);
 
-    i2c_port_num_t m_i2cPort;
-    gpio_num_t m_sdaPin;
-    gpio_num_t m_sclPin;
-    uint8_t m_i2cAddr;
     bool m_rotate180;
 
     esp_lcd_panel_handle_t m_panelHandle = nullptr;
     uint8_t m_ssd1306Buffer[128 * 64 / 8]{};
     esp_timer_handle_t m_timer60Hz = nullptr;
+    
+    // I2C configuration for IMU
+    i2c_master_dev_handle_t m_mpuHandle = nullptr;
+    // Add to private members in ApplicationESP.h:
+    static void oledRenderTask(void *arg);
+    TaskHandle_t m_oledTaskHandle = nullptr;
+    float m_cachedImu[3] = {0.0f, 0.0f, 1.0f};
 
     // ESP32 Audio & SD Card state
     i2s_chan_handle_t m_i2sTxHandle = nullptr;

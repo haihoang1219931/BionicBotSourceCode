@@ -38,33 +38,44 @@ constexpr int SERVO_CENTER_PULSE_US          = 1500;
 constexpr int SERVO_MAX_PULSE_US             = 2500;
 
 // SD Card SPI Pins (Conflict-free from OLED 8/9 and Servos 11-14)
-constexpr gpio_num_t SD_CS_PIN    = GPIO_NUM_4;
-constexpr gpio_num_t SD_MOSI_PIN  = GPIO_NUM_5;
-constexpr gpio_num_t SD_CLK_PIN   = GPIO_NUM_6;
-constexpr gpio_num_t SD_MISO_PIN  = GPIO_NUM_7;
+constexpr gpio_num_t SD_CS_PIN    = GPIO_NUM_40;
+constexpr gpio_num_t SD_MOSI_PIN  = GPIO_NUM_38;
+constexpr gpio_num_t SD_CLK_PIN   = GPIO_NUM_12;
+constexpr gpio_num_t SD_MISO_PIN  = GPIO_NUM_13;
 
 // MAX98357A I2S Pins
-constexpr gpio_num_t I2S_BCLK_PIN = GPIO_NUM_15;
-constexpr gpio_num_t I2S_LRC_PIN  = GPIO_NUM_16;
+constexpr gpio_num_t I2S_LRC_PIN  = GPIO_NUM_14;
 constexpr gpio_num_t I2S_DOUT_PIN = GPIO_NUM_17;
+constexpr gpio_num_t I2S_BCLK_PIN = GPIO_NUM_18;
+
+// OLED SSD1306 (I2C Port 0)
+constexpr i2c_port_num_t OLED_I2C_SRC = I2C_NUM_0;
+constexpr gpio_num_t OLED_SCL_PIN = GPIO_NUM_6;
+constexpr gpio_num_t OLED_SDA_PIN = GPIO_NUM_7;
+constexpr uint8_t OLED_ADDR = 0x3C;
+
+// MPU6050 IMU (I2C Port 1)
+constexpr gpio_num_t MPU_SCL_PIN = GPIO_NUM_15;
+constexpr gpio_num_t MPU_SDA_PIN = GPIO_NUM_16;
+constexpr uint8_t MPU6050_ADDR = 0x68;
+
+// Touch Sensors & Button (GPIO 5 avoids conflict with OLED SCL on GPIO 6)
+constexpr gpio_num_t TOUCH_PINS[] = {
+    GPIO_NUM_5,  // TOUCH_HEAD_PIN
+    GPIO_NUM_1,  // TOUCH_BELLY_PIN
+    GPIO_NUM_2,  // TOUCH_BACK_PIN
+    GPIO_NUM_42  // BUTTON_PIN
+};
 
 // Change these GPIOs to match your ESP32-S3 servo wiring
 constexpr gpio_num_t SERVO_PINS[MAX_MOTOR] = {
-    GPIO_NUM_11, // MOTOR_HEAD
-    GPIO_NUM_13, // MOTOR_ARM_LEFT
-    GPIO_NUM_14, // MOTOR_ARM_RIGHT
-    GPIO_NUM_12  // MOTOR_BODY
+    GPIO_NUM_4, // MOTOR_HEAD
+    GPIO_NUM_41, // MOTOR_ARM_LEFT
+    GPIO_NUM_39, // MOTOR_ARM_RIGHT
+    GPIO_NUM_47  // MOTOR_BODY
 };
-ApplicationESP::ApplicationESP(i2c_port_num_t i2cPort,
-                               gpio_num_t sdaPin,
-                               gpio_num_t sclPin,
-                               uint8_t i2cAddr,
-                               bool rotate180)
-    : m_i2cPort(i2cPort),
-      m_sdaPin(sdaPin),
-      m_sclPin(sclPin),
-      m_i2cAddr(i2cAddr),
-      m_rotate180(rotate180) {
+ApplicationESP::ApplicationESP()
+    : m_rotate180(true) {
     std::memset(m_ssd1306Buffer, 0x00, sizeof(m_ssd1306Buffer));
 }
 
@@ -82,14 +93,41 @@ ApplicationESP::~ApplicationESP() {
     std::free(m_audioOutBuf);
     esp_audio_dec_unregister_default();
 }
+// 3. Dedicated FreeRTOS task for I2C OLED & MPU6050 updates (~30 FPS)
+void ApplicationESP::oledRenderTask(void *arg) {
+    auto *self = static_cast<ApplicationESP *>(arg);
+    while (true) {
+        // Poll MPU6050 safely on I2C_NUM_1 in task context
+        if (self->m_mpuHandle) {
+            uint8_t reg = 0x3B;
+            uint8_t data[6] = {0};
+            if (i2c_master_transmit_receive(self->m_mpuHandle, &reg, 1, data, 6, 20) == ESP_OK) {
+                int16_t rx = (data[0] << 8) | data[1];
+                int16_t ry = (data[2] << 8) | data[3];
+                int16_t rz = (data[4] << 8) | data[5];
+                self->m_cachedImu[0] = rx / 16384.0f;
+                self->m_cachedImu[1] = ry / 16384.0f;
+                self->m_cachedImu[2] = rz / 16384.0f;
+            }
+        }
 
+        // Flush SSD1306 framebuffer safely on I2C_NUM_0
+        self->renderOled();
+        vTaskDelay(pdMS_TO_TICKS(33)); // ~30 FPS gives I2C plenty of breathing room
+    }
+}
+
+// 4. Start the task inside initRobot():
 void ApplicationESP::initRobot() {
     initOled();
-    initServos();
-    initSdCard();
-    initAudioI2s();
+    // initServos();
+    // initSdCard();
+    // initAudioI2s();
+    initMPU6050();
+    initTouchSensors();
     initTimer60Hz();
-    this->printf("Robot initialized with 60Hz OLED/Servo timer & I2S Audio");
+    // xTaskCreatePinnedToCore(&ApplicationESP::oledRenderTask, "oled_task", 4096, this, 4, &m_oledTaskHandle, 1);
+    this->printf("Robot initialized with 60Hz logic & 30Hz I2C task");
 }
 
 void ApplicationESP::initOled() {
@@ -97,15 +135,15 @@ void ApplicationESP::initOled() {
     i2c_master_bus_config_t bus_config = {};
     bus_config.clk_source = I2C_CLK_SRC_DEFAULT;
     bus_config.glitch_ignore_cnt = 7;
-    bus_config.i2c_port = m_i2cPort;
-    bus_config.sda_io_num = m_sdaPin;
-    bus_config.scl_io_num = m_sclPin;
+    bus_config.i2c_port = OLED_I2C_SRC;
+    bus_config.sda_io_num = OLED_SDA_PIN;
+    bus_config.scl_io_num = OLED_SCL_PIN;
     bus_config.flags.enable_internal_pullup = true;
     ESP_ERROR_CHECK(i2c_new_master_bus(&bus_config, &i2c_bus));
 
     esp_lcd_panel_io_handle_t io_handle = nullptr;
     esp_lcd_panel_io_i2c_config_t io_config = {};
-    io_config.dev_addr = m_i2cAddr;
+    io_config.dev_addr = OLED_ADDR;
     io_config.scl_speed_hz = I2C_CLK_HZ;
     io_config.control_phase_bytes = 1;
     io_config.lcd_cmd_bits = 8;
@@ -186,6 +224,57 @@ void ApplicationESP::setMotorAngle(MOTOR motorID, int angle) {
     ledc_update_duty(SERVO_LEDC_MODE, channel);
 }
 
+bool ApplicationESP::isButtonPressed(TOUCH touchID) {
+    int idx = static_cast<int>(touchID);
+    if (idx < 0 || idx >= static_cast<int>(MAX_TOUCH)) return false;
+    return gpio_get_level(TOUCH_PINS[idx]) == 1;
+}
+
+bool ApplicationESP::getImuParam(IMU imuID, float* paramArray) {
+    if (IMU_HEAD == imuID && paramArray) {
+        paramArray[0] = m_cachedImu[0];
+        paramArray[1] = m_cachedImu[1];
+        paramArray[2] = m_cachedImu[2];
+        return true;
+    }
+    return false;
+}
+
+bool ApplicationESP::initMPU6050()
+{
+    i2c_master_bus_config_t bus_cfg = {};
+    bus_cfg.clk_source = I2C_CLK_SRC_DEFAULT;
+    bus_cfg.i2c_port = I2C_NUM_1;
+    bus_cfg.scl_io_num = MPU_SCL_PIN;
+    bus_cfg.sda_io_num = MPU_SDA_PIN;
+    bus_cfg.glitch_ignore_cnt = 7;
+    bus_cfg.flags.enable_internal_pullup = true;
+
+    i2c_master_bus_handle_t mpu_bus = nullptr;
+    if (i2c_new_master_bus(&bus_cfg, &mpu_bus) != ESP_OK)
+        return false;
+
+    i2c_device_config_t dev_cfg = {};
+    dev_cfg.dev_addr_length = I2C_ADDR_BIT_LEN_7;
+    dev_cfg.device_address = MPU6050_ADDR;
+    dev_cfg.scl_speed_hz = 400000;
+    if (i2c_master_bus_add_device(mpu_bus, &dev_cfg, &m_mpuHandle) != ESP_OK)
+        return false;
+
+    uint8_t wake_cmd[2] = {0x6B, 0x00};
+    return (i2c_master_transmit(m_mpuHandle, wake_cmd, 2, 100) == ESP_OK);
+}
+
+void ApplicationESP::initTouchSensors()
+{
+    for (int i = 0; i < MAX_TOUCH; i++)
+    {
+        gpio_reset_pin(TOUCH_PINS[i]);
+        gpio_set_direction(TOUCH_PINS[i], GPIO_MODE_INPUT);
+        gpio_set_pull_mode(TOUCH_PINS[i], GPIO_PULLDOWN_ONLY);
+    }
+}
+
 void ApplicationESP::initTimer60Hz() {
     esp_timer_create_args_t timer_args = {};
     timer_args.callback = &ApplicationESP::onTimer60Hz;
@@ -200,13 +289,11 @@ void ApplicationESP::initTimer60Hz() {
 // Runs independently every 16.67ms (60Hz)
 void ApplicationESP::onTimer60Hz(void *arg) {
     auto *self = static_cast<ApplicationESP *>(arg);
-    self->executeMotionLoop(MOTOR_HEAD);
-    self->executeMotionLoop(MOTOR_ARM_LEFT);
-    self->executeMotionLoop(MOTOR_ARM_RIGHT);
-    self->executeMotionLoop(MOTOR_BODY);
+    self->executeTimeLoop();
+    // self->executeMotionLoop();
+    // self->executeAudioLoop();
     self->executeOledLoop();
-    self->renderOled();
-
+    self->executeInputLoop();
 }
 
 void ApplicationESP::renderOled() {
@@ -286,11 +373,10 @@ void ApplicationESP::enableHardwareTimer(bool enable) {
 }
 
 void ApplicationESP::initSdCard() {
-    esp_vfs_fat_sdmmc_mount_config_t mount_config = {
-        .format_if_mount_failed = false,
-        .max_files = 5,
-        .allocation_unit_size = 16 * 1024
-    };
+    esp_vfs_fat_sdmmc_mount_config_t mount_config;
+    mount_config.format_if_mount_failed = false;
+    mount_config.max_files = 5;
+    mount_config.allocation_unit_size = 16 * 1024;
     sdmmc_card_t *card = nullptr;
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
 
@@ -370,10 +456,10 @@ bool ApplicationESP::startAudioFile(const char* filePath) {
         return false;
     }
 
-    esp_audio_simple_dec_cfg_t cfg = {
-        .dec_type = ESP_AUDIO_SIMPLE_DEC_TYPE_MP3,
-        .use_frame_dec = false,
-    };
+    esp_audio_simple_dec_cfg_t cfg;
+    cfg.dec_type = ESP_AUDIO_SIMPLE_DEC_TYPE_MP3;
+    cfg.use_frame_dec = false;
+
     if (esp_audio_simple_dec_open(&cfg, &m_decHandle) != ESP_AUDIO_ERR_OK) {
         std::fclose(m_audioFile);
         m_audioFile = nullptr;
@@ -408,15 +494,13 @@ int ApplicationESP::stepAudioDecode() {
     }
 
     // 2. Decode one MP3 frame
-    esp_audio_simple_dec_raw_t raw = {
-        .buffer = m_audioInBuf + m_audioInOffset,
-        .len = static_cast<uint32_t>(m_audioInBytesLeft),
-        .eos = m_audioEof,
-    };
-    esp_audio_simple_dec_out_t outFrame = {
-        .buffer = m_audioOutBuf,
-        .len = static_cast<uint32_t>(m_audioOutBufSize),
-    };
+    esp_audio_simple_dec_raw_t raw;
+    raw.buffer = m_audioInBuf + m_audioInOffset;
+    raw.len = static_cast<uint32_t>(m_audioInBytesLeft);
+    raw.eos = m_audioEof;
+    esp_audio_simple_dec_out_t outFrame;
+    outFrame.buffer = m_audioOutBuf;
+    outFrame.len = static_cast<uint32_t>(m_audioOutBufSize);
 
     esp_audio_err_t ret = esp_audio_simple_dec_process(m_decHandle, &raw, &outFrame);
     if (ret == ESP_AUDIO_ERR_BUFF_NOT_ENOUGH) {
