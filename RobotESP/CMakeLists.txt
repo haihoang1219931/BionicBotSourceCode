@@ -8,7 +8,8 @@ if(CMAKE_SCRIPT_MODE_FILE OR ROBOT_ESP_PROJECT_DEFINED)
 
     idf_component_register(
         SRCS 
-            "EspMain.cpp"
+            # "EspMain.cpp"
+            "EspServoTest.cpp"
             "ApplicationESP.cpp"
             ${SAL_SOURCES}
         INCLUDE_DIRS

@@ -1,16 +1,32 @@
-#define ROBOT_PLATFORM
+// #define ROBOT_PLATFORM
 #ifdef ROBOT_PLATFORM
 #include "ApplicationESP.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
-static ApplicationESP robot;
+static const char *TAG = "MAIN_TEST";
+
+// Keep ApplicationESP instance in static/heap memory (not on app_main's small stack)
+static ApplicationESP *robotApp = nullptr;
+
 extern "C" void app_main(void)
-{    
-    robot.initRobot(); // Initializes OLED and starts the 60 Hz timer
+{
+    ESP_LOGI(TAG, "Starting ApplicationESP MP3 SD Card Test...");
+
+    robotApp = new ApplicationESP();
+    robotApp->initRobot();
+
+    // Give tasks a brief moment to settle
+    vTaskDelay(pdMS_TO_TICKS(500));
+
+    // Scan /sdcard for all .mp3 files and play them sequentially
+    robotApp->playAllAudioFiles("/sdcard", 300);
+
+    ESP_LOGI(TAG, "Playlist test complete. Robot tasks remain active.");
     while (true)
     {
-        // Run main state machine & motion updates
-        robot.loop();
-        robot.msleep(30); // Yield 30 ms to FreeRTOS watchdog & lower-priority tasks
+        vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
 #else
@@ -36,7 +52,7 @@ static const char *TAG = "EILIK_FULL";
 // ================= PIN DEFINITIONS =================
 constexpr int NUM_SERVOS = 4;
 // Servo 0: Left Arm, Servo 1: Right Arm, Servo 2: Head Tilt, Servo 3: Body Turn
-constexpr int SERVO_PINS[NUM_SERVOS] = {4, 39, 41, 47};
+constexpr int SERVO_PINS[NUM_SERVOS] = {11, 12, 13, 14};
 constexpr ledc_channel_t SERVO_CHANNELS[NUM_SERVOS] = {
     LEDC_CHANNEL_0, LEDC_CHANNEL_1, LEDC_CHANNEL_2, LEDC_CHANNEL_3};
 
